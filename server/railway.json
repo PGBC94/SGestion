@@ -1,8 +1,7 @@
 {
   "$schema": "https://schema.railway.app/railway-schema.json",
   "build": {
-    "builder": "NIXPACKS",
-    "buildCommand": "npm install"
+    "builder": "RAILPACK"
   },
   "deploy": {
     "startCommand": "npx prisma migrate deploy && node src/index.js",
