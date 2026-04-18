@@ -115,6 +115,7 @@ model ProjectMember {
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, userId])
+  @@index([userId])
 }
 
 model Task {
@@ -142,6 +143,8 @@ model Task {
   labels    TaskLabel[]
   comments      Comment[]
   notifications Notification[]
+
+  @@index([projectId, status])
 }
 
 model ChecklistItem {
@@ -182,6 +185,8 @@ model TimeLog {
 
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
 }
 
 model Label {
