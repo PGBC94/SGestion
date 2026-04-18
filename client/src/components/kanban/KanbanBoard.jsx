@@ -18,7 +18,8 @@ import KanbanColumn from './KanbanColumn.jsx'
 import TaskCard from './TaskCard.jsx'
 import { updateTaskStatus, reorderTasks } from '../../api/tasks.api.js'
 
-export default function KanbanBoard({ projectId }) {
+export default function KanbanBoard({ projectId, columns }) {
+  const cols = columns ?? KANBAN_COLUMNS
   const { tasksByProject, fetchTasks, moveTask } = useTaskStore()
   const { fetchLabels } = useLabelStore()
   const [activeTask, setActiveTask] = useState(null)
@@ -37,7 +38,7 @@ export default function KanbanBoard({ projectId }) {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
 
-  const tasksByColumn = KANBAN_COLUMNS.reduce((acc, col) => {
+  const tasksByColumn = cols.reduce((acc, col) => {
     acc[col.key] = tasks
       .filter((t) => t.status === col.key)
       .sort((a, b) => a.order - b.order)
@@ -62,7 +63,7 @@ export default function KanbanBoard({ projectId }) {
     const overTask = tasks.find((t) => t.id === over.id)
     if (overTask) targetStatus = overTask.status
 
-    const isValidStatus = KANBAN_COLUMNS.some((c) => c.key === targetStatus)
+    const isValidStatus = cols.some((c) => c.key === targetStatus)
     if (!isValidStatus) return
 
     const sourceStatus = task.status
@@ -110,7 +111,7 @@ export default function KanbanBoard({ projectId }) {
       onDragEnd={handleDragEnd}
     >
       <div className="flex gap-4 overflow-x-auto pb-4">
-        {KANBAN_COLUMNS.map((column) => (
+        {cols.map((column) => (
           <KanbanColumn
             key={column.key}
             column={column}
