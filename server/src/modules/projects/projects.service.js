@@ -1,39 +1,15 @@
 import { prisma } from '../../lib/prisma.js'
-
-async function getMember(projectId, userId) {
-  return prisma.projectMember.findUnique({
-    where: { projectId_userId: { projectId, userId } },
-  })
-}
+import {
+  getProjectMember,
+  requireProjectMember,
+  requireOwnerOrAdmin,
+  requireOwner,
+} from '../../lib/permissions.js'
 
 function requireProject(project) {
   if (!project) {
     const err = new Error('Proyecto no encontrado.')
     err.status = 404
-    throw err
-  }
-}
-
-function requireMember(member) {
-  if (!member) {
-    const err = new Error('No tienes acceso a este proyecto.')
-    err.status = 403
-    throw err
-  }
-}
-
-function requireOwnerOrAdmin(member) {
-  if (!member || (member.role !== 'OWNER' && member.role !== 'ADMIN')) {
-    const err = new Error('No tienes permisos para esta acción.')
-    err.status = 403
-    throw err
-  }
-}
-
-function requireOwner(member) {
-  if (!member || member.role !== 'OWNER') {
-    const err = new Error('No tienes permisos para esta acción.')
-    err.status = 403
     throw err
   }
 }
@@ -98,7 +74,7 @@ export async function updateProject(projectId, userId, data) {
   const project = await prisma.project.findUnique({ where: { id: projectId } })
   requireProject(project)
 
-  const member = await getMember(projectId, userId)
+  const member = await getProjectMember(projectId, userId)
   requireOwnerOrAdmin(member)
 
   return prisma.project.update({
@@ -111,7 +87,7 @@ export async function deleteProject(projectId, userId) {
   const project = await prisma.project.findUnique({ where: { id: projectId } })
   requireProject(project)
 
-  const member = await getMember(projectId, userId)
+  const member = await getProjectMember(projectId, userId)
   requireOwner(member)
 
   await prisma.project.delete({ where: { id: projectId } })
@@ -121,7 +97,7 @@ export async function addMember(projectId, callerId, { email, role }) {
   const project = await prisma.project.findUnique({ where: { id: projectId } })
   requireProject(project)
 
-  const caller = await getMember(projectId, callerId)
+  const caller = await getProjectMember(projectId, callerId)
   requireOwnerOrAdmin(caller)
 
   const targetUser = await prisma.user.findUnique({ where: { email } })
@@ -156,10 +132,10 @@ export async function removeMember(projectId, callerId, targetUserId) {
   const project = await prisma.project.findUnique({ where: { id: projectId } })
   requireProject(project)
 
-  const caller = await getMember(projectId, callerId)
+  const caller = await getProjectMember(projectId, callerId)
   requireOwnerOrAdmin(caller)
 
-  const target = await getMember(projectId, targetUserId)
+  const target = await getProjectMember(projectId, targetUserId)
   if (!target) {
     const err = new Error('El usuario no es miembro de este proyecto.')
     err.status = 404

@@ -1,10 +1,10 @@
 import { prisma } from '../../lib/prisma.js'
-
-async function getMember(projectId, userId) {
-  return prisma.projectMember.findUnique({
-    where: { projectId_userId: { projectId, userId } },
-  })
-}
+import {
+  getProjectMember,
+  requireProjectMember,
+  requireOwnerOrAdmin,
+  requireNotViewer,
+} from '../../lib/permissions.js'
 
 function requireTask(task) {
   if (!task) {
@@ -14,25 +14,9 @@ function requireTask(task) {
   }
 }
 
-function requireMember(member) {
-  if (!member) {
-    const err = new Error('No tienes acceso a este proyecto.')
-    err.status = 403
-    throw err
-  }
-}
-
-function requireOwnerOrAdmin(member) {
-  if (!member || (member.role !== 'OWNER' && member.role !== 'ADMIN')) {
-    const err = new Error('No tienes permisos para esta acción.')
-    err.status = 403
-    throw err
-  }
-}
-
 export async function getTasks(projectId, userId, filters = {}) {
-  const member = await getMember(projectId, userId)
-  requireMember(member)
+  const member = await getProjectMember(projectId, userId)
+  requireProjectMember(member)
 
   const where = { projectId }
   if (filters.status) where.status = filters.status
@@ -62,8 +46,9 @@ export async function getTasks(projectId, userId, filters = {}) {
 }
 
 export async function createTask(projectId, userId, data) {
-  const member = await getMember(projectId, userId)
-  requireMember(member)
+  const member = await getProjectMember(projectId, userId)
+  requireProjectMember(member)
+  requireNotViewer(member)
 
   const count = await prisma.task.count({ where: { projectId, status: data.status ?? 'BACKLOG' } })
 
@@ -102,8 +87,8 @@ export async function getTask(taskId, userId) {
 
   requireTask(task)
 
-  const member = await getMember(task.projectId, userId)
-  requireMember(member)
+  const member = await getProjectMember(task.projectId, userId)
+  requireProjectMember(member)
 
   return task
 }
@@ -112,8 +97,9 @@ export async function updateTask(taskId, userId, data) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
   requireTask(task)
 
-  const member = await getMember(task.projectId, userId)
-  requireMember(member)
+  const member = await getProjectMember(task.projectId, userId)
+  requireProjectMember(member)
+  requireNotViewer(member)
 
   return prisma.task.update({
     where: { id: taskId },
@@ -132,7 +118,7 @@ export async function deleteTask(taskId, userId) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
   requireTask(task)
 
-  const member = await getMember(task.projectId, userId)
+  const member = await getProjectMember(task.projectId, userId)
   requireOwnerOrAdmin(member)
 
   await prisma.task.delete({ where: { id: taskId } })
@@ -142,8 +128,9 @@ export async function updateStatus(taskId, userId, status) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
   requireTask(task)
 
-  const member = await getMember(task.projectId, userId)
-  requireMember(member)
+  const member = await getProjectMember(task.projectId, userId)
+  requireProjectMember(member)
+  requireNotViewer(member)
 
   return prisma.task.update({
     where: { id: taskId },
@@ -167,8 +154,9 @@ export async function reorderTasks(userId, updates) {
 
   const projectIds = [...new Set(tasks.map((t) => t.projectId))]
   for (const projectId of projectIds) {
-    const member = await getMember(projectId, userId)
-    requireMember(member)
+    const member = await getProjectMember(projectId, userId)
+    requireProjectMember(member)
+    requireNotViewer(member)
   }
 
   await prisma.$transaction(
@@ -194,8 +182,9 @@ export async function addLabel(taskId, userId, labelId) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
   requireTask(task)
 
-  const member = await getMember(task.projectId, userId)
-  requireMember(member)
+  const member = await getProjectMember(task.projectId, userId)
+  requireProjectMember(member)
+  requireNotViewer(member)
 
   // Verify label belongs to same project
   const label = await prisma.label.findUnique({ where: { id: labelId } })
@@ -222,8 +211,9 @@ export async function removeLabel(taskId, userId, labelId) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
   requireTask(task)
 
-  const member = await getMember(task.projectId, userId)
-  requireMember(member)
+  const member = await getProjectMember(task.projectId, userId)
+  requireProjectMember(member)
+  requireNotViewer(member)
 
   await prisma.taskLabel.deleteMany({ where: { taskId, labelId } })
 }

@@ -1,18 +1,9 @@
 import { prisma } from '../../lib/prisma.js'
-
-async function getMember(projectId, userId) {
-  return prisma.projectMember.findUnique({
-    where: { projectId_userId: { projectId, userId } },
-  })
-}
-
-function requireMember(member) {
-  if (!member) {
-    const err = new Error('No tienes acceso a este proyecto.')
-    err.status = 403
-    throw err
-  }
-}
+import {
+  getProjectMember,
+  requireProjectMember,
+  requireNotViewer,
+} from '../../lib/permissions.js'
 
 async function getTaskAndValidateMember(taskId, userId) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
@@ -21,9 +12,9 @@ async function getTaskAndValidateMember(taskId, userId) {
     err.status = 404
     throw err
   }
-  const member = await getMember(task.projectId, userId)
-  requireMember(member)
-  return task
+  const member = await getProjectMember(task.projectId, userId)
+  requireProjectMember(member)
+  return { task, member }
 }
 
 export async function getBug(taskId, userId) {
@@ -38,7 +29,8 @@ export async function getBug(taskId, userId) {
 }
 
 export async function createBug(taskId, userId, data) {
-  await getTaskAndValidateMember(taskId, userId)
+  const { task, member } = await getTaskAndValidateMember(taskId, userId)
+  requireNotViewer(member)
 
   const existing = await prisma.bug.findUnique({ where: { taskId } })
   if (existing) {
@@ -60,8 +52,9 @@ export async function updateBug(bugId, userId, data) {
     err.status = 404
     throw err
   }
-  const member = await getMember(bug.task.projectId, userId)
-  requireMember(member)
+  const member = await getProjectMember(bug.task.projectId, userId)
+  requireProjectMember(member)
+  requireNotViewer(member)
   return prisma.bug.update({ where: { id: bugId }, data })
 }
 
@@ -75,7 +68,8 @@ export async function deleteBug(bugId, userId) {
     err.status = 404
     throw err
   }
-  const member = await getMember(bug.task.projectId, userId)
-  requireMember(member)
+  const member = await getProjectMember(bug.task.projectId, userId)
+  requireProjectMember(member)
+  requireNotViewer(member)
   await prisma.bug.delete({ where: { id: bugId } })
 }
