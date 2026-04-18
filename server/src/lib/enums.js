@@ -1,0 +1,24 @@
+// server/src/lib/enums.js
+// Mirrors Prisma schema enums. Update this file whenever a new enum is added to schema.prisma.
+// The corresponding client/src/constants/enums.js must be updated in the same commit.
+
+export const TaskStatus = {
+  BACKLOG: 'BACKLOG',
+  TODO: 'TODO',
+  IN_PROGRESS: 'IN_PROGRESS',
+  IN_REVIEW: 'IN_REVIEW',
+  DONE: 'DONE',
+}
+
+export const ProjectRole = {
+  OWNER: 'OWNER',
+  ADMIN: 'ADMIN',
+  MEMBER: 'MEMBER',
+  VIEWER: 'VIEWER',
+}
+
+export const CompanyRole = {
+  OWNER: 'OWNER',
+  ADMIN: 'ADMIN',
+  MEMBER: 'MEMBER',
+}

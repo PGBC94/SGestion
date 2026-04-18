@@ -40,6 +40,12 @@ export const ProjectStatus = {
   COMPLETED: 'COMPLETED',
 }
 
+export const CompanyRole = {
+  OWNER: 'OWNER',
+  ADMIN: 'ADMIN',
+  MEMBER: 'MEMBER',
+}
+
 export const KANBAN_COLUMNS = [
   { key: TaskStatus.BACKLOG, label: 'Backlog' },
   { key: TaskStatus.TODO, label: 'Por hacer' },
