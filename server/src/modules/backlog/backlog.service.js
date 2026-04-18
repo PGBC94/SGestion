@@ -40,6 +40,17 @@ export async function reorderBacklog(projectId, userId, updates) {
   requireProjectMember(member)
   requireProductOwner(member)
 
+  const taskIds = updates.map((u) => u.id)
+  const owned = await prisma.task.findMany({
+    where: { id: { in: taskIds }, projectId },
+    select: { id: true },
+  })
+  if (owned.length !== taskIds.length) {
+    const err = new Error('Una o más tareas no pertenecen a este proyecto.')
+    err.status = 400
+    throw err
+  }
+
   await prisma.$transaction(
     updates.map((u) => prisma.task.update({ where: { id: u.id }, data: { order: u.order } }))
   )
