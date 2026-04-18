@@ -33,6 +33,7 @@ export async function getTasks(projectId, userId, filters = {}) {
       { description: { contains: filters.search, mode: 'insensitive' } },
     ]
   }
+  if (filters.sprintId) where.sprintId = filters.sprintId
 
   return prisma.task.findMany({
     where,

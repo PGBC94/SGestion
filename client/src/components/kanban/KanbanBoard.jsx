@@ -18,12 +18,13 @@ import KanbanColumn from './KanbanColumn.jsx'
 import TaskCard from './TaskCard.jsx'
 import { updateTaskStatus, reorderTasks } from '../../api/tasks.api.js'
 
-export default function KanbanBoard({ projectId, columns }) {
+export default function KanbanBoard({ projectId, columns, sprintId }) {
   const cols = columns ?? KANBAN_COLUMNS
   const { tasksByProject, fetchTasks, moveTask } = useTaskStore()
   const { fetchLabels } = useLabelStore()
   const [activeTask, setActiveTask] = useState(null)
-  const tasks = tasksByProject[projectId] ?? []
+  const allTasks = tasksByProject[projectId] ?? []
+  const tasks = sprintId ? allTasks.filter((t) => t.sprintId === sprintId) : allTasks
 
   const filters = useTaskStore(useShallow((s) => s.filters))
 
