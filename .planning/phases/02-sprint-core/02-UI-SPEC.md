@@ -1,10 +1,11 @@
 ---
 phase: 2
 slug: sprint-core
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: 2026-04-18
+reviewed_at: 2026-04-18
 ---
 
 # Phase 2 — UI Design Contract
