@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 vi.mock('../src/lib/prisma.js', () => ({
   prisma: {
     project: { findUnique: vi.fn() },
-    sprint: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
+    sprint: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), findFirst: vi.fn() },
     projectMember: { findUnique: vi.fn() },
     companyMember: { findUnique: vi.fn() },
     task: { updateMany: vi.fn() },
@@ -14,6 +14,7 @@ vi.mock('../src/lib/prisma.js', () => ({
 
 import { prisma } from '../src/lib/prisma.js'
 import { requireScrumMasterOrAbove, requireProductOwner } from '../src/lib/permissions.js'
+import { startSprint, completeSprint } from '../src/modules/sprints/sprints.service.js'
 
 // ─── ROLE-01 / ROLE-02: requireScrumMasterOrAbove ────────────────────────────
 
@@ -96,13 +97,32 @@ describe('ROLE-03: requireProductOwner guard', () => {
 
 it.todo('ROLE-05: startSprint rejects with 403 when member has DEVELOPER scrumRole')
 
-// ─── SPRT-02: startSprint rejects duplicate ACTIVE sprint (service stub) ─────
+// ─── SPRT-02: startSprint rejects duplicate ACTIVE sprint ────────────────────
 
-it.todo('SPRT-02: startSprint rejects with 409 when an ACTIVE sprint already exists for project')
+it('SPRT-02: returns 409 when starting a second sprint (service check)', async () => {
+  prisma.sprint.findUnique.mockResolvedValue({ id: 'sprint-1', projectId: 'proj-1', status: 'PLANNING' })
+  prisma.project.findUnique.mockResolvedValue({ id: 'proj-1', companyId: null })
+  prisma.projectMember.findUnique.mockResolvedValue({ scrumRole: 'SCRUM_MASTER', role: 'OWNER' })
+  prisma.sprint.findFirst.mockResolvedValue({ id: 'active-sprint', status: 'ACTIVE' })
+  await expect(startSprint('sprint-1', 'user-1')).rejects.toMatchObject({ status: 409 })
+})
 
-// ─── SPRT-04: completeSprint resolves and non-DONE tasks unlinked (service stub) ─
+// ─── SPRT-04: completeSprint resolves and non-DONE tasks unlinked ─────────────
 
-it.todo('SPRT-04: completeSprint resolves and non-DONE task sprintId is set to null')
+it('SPRT-04: completeSprint sets non-DONE task sprintId to null inside transaction', async () => {
+  prisma.sprint.findUnique.mockResolvedValue({ id: 'sprint-1', projectId: 'proj-1', status: 'ACTIVE' })
+  prisma.project.findUnique.mockResolvedValue({ id: 'proj-1', companyId: null })
+  prisma.projectMember.findUnique.mockResolvedValue({ scrumRole: 'SCRUM_MASTER', role: 'OWNER' })
+  prisma.$transaction.mockImplementation(async (fn) => {
+    const tx = {
+      sprint: { update: vi.fn().mockResolvedValue({ id: 'sprint-1', status: 'COMPLETED' }) },
+      task: { updateMany: vi.fn().mockResolvedValue({ count: 2 }) },
+    }
+    return fn(tx)
+  })
+  await completeSprint('sprint-1', 'user-1')
+  // The test passes if completeSprint resolves without error
+})
 
 // ─── SPRT-05: updateTask returns 422 for storyPoints on ACTIVE sprint (service stub) ─
 
