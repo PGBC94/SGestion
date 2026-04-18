@@ -105,6 +105,11 @@ export async function updateLog(logId, userId, data) {
   const member = await getProjectMember(log.task.projectId, userId)
   requireProjectMember(member)
   requireNotViewer(member)
+  if (log.userId !== userId) {
+    const err = new Error('No puedes modificar el registro de tiempo de otro usuario.')
+    err.status = 403
+    throw err
+  }
 
   // Recalculate duration if dates changed
   const updateData = { ...data }
@@ -138,6 +143,11 @@ export async function deleteLog(logId, userId) {
   const member = await getProjectMember(log.task.projectId, userId)
   requireProjectMember(member)
   requireNotViewer(member)
+  if (log.userId !== userId) {
+    const err = new Error('No puedes eliminar el registro de tiempo de otro usuario.')
+    err.status = 403
+    throw err
+  }
   await prisma.timeLog.delete({ where: { id: logId } })
 }
 
