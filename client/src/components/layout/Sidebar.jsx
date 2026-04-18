@@ -1,17 +1,28 @@
 import { NavLink, useParams } from 'react-router-dom'
 import useProjectStore from '../../stores/useProjectStore.js'
+import useAuthStore from '../../stores/useAuthStore.js'
 
 const ProjectNav = ({ project }) => {
   const { id } = useParams()
+  const user = useAuthStore((s) => s.user)
+  const currentProject = useProjectStore((s) => s.currentProject)
+
   if (!id || id !== project.id) return null
+
+  const currentMember = currentProject?.members?.find((m) => m.userId === user?.id)
+  const canViewSettings =
+    currentMember?.role === 'OWNER' || currentMember?.role === 'ADMIN'
+
+  const navLinks = [
+    { to: `/projects/${project.id}/board`, label: 'Sprint' },
+    { to: `/projects/${project.id}/backlog`, label: 'Backlog' },
+    { to: `/projects/${project.id}/bugs`, label: 'Bugs' },
+    { to: `/projects/${project.id}/time`, label: 'Tiempo' },
+  ]
 
   return (
     <div className="ml-3 mt-1 space-y-0.5 border-l border-gray-800 pl-3">
-      {[
-        { to: `/projects/${project.id}/board`, label: 'Tablero' },
-        { to: `/projects/${project.id}/bugs`, label: 'Bugs' },
-        { to: `/projects/${project.id}/time`, label: 'Tiempo' },
-      ].map(({ to, label }) => (
+      {navLinks.map(({ to, label }) => (
         <NavLink
           key={to}
           to={to}
@@ -24,6 +35,18 @@ const ProjectNav = ({ project }) => {
           {label}
         </NavLink>
       ))}
+      {canViewSettings && (
+        <NavLink
+          to={`/projects/${project.id}/settings`}
+          className={({ isActive }) =>
+            `block px-2 py-1.5 rounded text-sm transition-colors ${
+              isActive ? 'text-indigo-400 bg-indigo-500/10' : 'text-gray-500 hover:text-gray-300'
+            }`
+          }
+        >
+          Configuración
+        </NavLink>
+      )}
     </div>
   )
 }
