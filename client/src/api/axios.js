@@ -64,6 +64,7 @@ api.interceptors.response.use(
           { refreshToken }
         )
         localStorage.setItem('accessToken', data.accessToken)
+        localStorage.setItem('refreshToken', data.refreshToken)  // store rotated token — INFR-04
         api.defaults.headers.Authorization = `Bearer ${data.accessToken}`
         processQueue(null, data.accessToken)
         originalRequest.headers.Authorization = `Bearer ${data.accessToken}`
