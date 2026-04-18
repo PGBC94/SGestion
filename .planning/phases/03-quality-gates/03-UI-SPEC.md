@@ -54,16 +54,18 @@ Source: ChecklistSection.jsx, SprintHeader.jsx, TaskCard.jsx, ProjectSettingsPag
 
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
-| Body | 14px (`text-sm`) | 400 (normal) | 1.5 (snug for multi-line, leading-snug for titles) |
-| Label / Meta | 12px (`text-xs`) | 400 (normal) | 1.5 |
-| Heading (drawer/section) | 16px–20px (`text-base` / `text-xl`) | 700 (bold) | 1.2 (`leading-snug`) |
-| Badge | 12px (`text-xs`) | 500 (medium, `font-medium`) | 1 |
+| Body | 14px (`text-sm`) | 400 (normal, `font-normal`) | 1.5 (snug for multi-line, leading-snug for titles) |
+| Label / Meta | 12px (`text-xs`) | 400 (normal, `font-normal`) | 1.5 |
+| Heading (drawer/section) | 16px–20px (`text-base` / `text-xl`) | 700 (bold, `font-bold`) | 1.2 (`leading-snug`) |
+| Badge | 12px (`text-xs`) | 400 (normal, `font-normal`) | 1 |
 
 Source: TaskDetail.jsx, ChecklistSection.jsx, ProjectSettingsPage.jsx — confirmed by codebase read.
 
 Notes:
 - No display-level headings in Phase 3 scope (no new pages, only a drawer tab, a modal, and a settings tab).
-- Section headings inside the drawer use `text-sm font-semibold text-gray-300` — matches ChecklistSection.jsx `h4` pattern exactly.
+- Section headings inside the drawer use `text-sm font-bold text-gray-300` — matches ChecklistSection.jsx `h4` pattern exactly.
+- Badge differentiation from body text comes from `text-xs` size and colored background, not weight. Do NOT use `font-medium` or `font-semibold` anywhere in Phase 3 components.
+- Permitted weights are `font-normal` (400) and `font-bold` (700) only.
 
 ---
 
@@ -136,7 +138,7 @@ All Phase 3 net-new components and the exact existing components they extend or 
 **Rejection Callout (when `rejectionReason` is present):**
 - Yellow callout block above the AC list
 - `bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-3`
-- Label: "Revisión rechazada" (`text-xs font-semibold text-yellow-400`)
+- Label: "Revisión rechazada" (`text-xs font-bold text-yellow-400`)
 - Body: rejection reason text (`text-sm text-yellow-300`)
 - Clears automatically when task returns to IN_REVIEW (submit re-sets `rejectionReason: null`)
 
@@ -184,7 +186,7 @@ Source: D-04 from CONTEXT.md.
 - DoD item list with inline checkboxes (same as DoD tab). User can tick items here.
 - Progress summary: `X de Y ítems completados` (`text-xs text-gray-500 mb-4`)
 - Error zone (only visible after 422): `bg-red-500/10 border border-red-500/20 rounded-lg p-3 mb-4 text-sm text-red-400`
-- Buttons row: "Cancelar" (`text-gray-400 hover:text-white text-sm`) + "Marcar como DONE" CTA (`bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm px-4 py-2 rounded-lg min-h-[44px]`)
+- Buttons row: "Dejar sin cambios" (`text-gray-400 hover:text-white text-sm`) + "Marcar como DONE" CTA (`bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm px-4 py-2 rounded-lg min-h-[44px]`)
 
 **Interaction rules:**
 - If ALL DoD items already complete when modal opens: CTA is immediately active.
@@ -192,7 +194,7 @@ Source: D-04 from CONTEXT.md.
 - On CTA click: button shows "Completando..." disabled state. API call fires.
 - On 422 response: Error zone appears with server's error message. Modal stays open. Items re-checked against server state.
 - On 200 response: Modal closes. Task card moves to DONE column. Zustand store updated.
-- On "Cancelar": Modal closes. No state change. Card/status unchanged.
+- On "Dejar sin cambios": Modal closes. No state change. Card/status unchanged.
 
 Source: D-05, D-11, D-12 from CONTEXT.md; RESEARCH.md Pattern 6.
 
@@ -214,7 +216,7 @@ Source: D-05, D-11, D-12 from CONTEXT.md; RESEARCH.md Pattern 6.
 
 **Settings tab bar:** 
 - `flex border-b border-gray-800 mb-6`
-- Tab buttons: `px-4 py-2.5 text-sm font-medium transition-colors` — same class pattern as TaskDetail.jsx tabs
+- Tab buttons: `px-4 py-2.5 text-sm font-normal transition-colors` — same class pattern as TaskDetail.jsx tabs
 - Active: `text-indigo-400 border-b-2 border-indigo-400`
 - Inactive: `text-gray-500 hover:text-gray-300`
 - Tabs: `['Miembros', 'DoD']`
@@ -227,7 +229,7 @@ Source: D-06, D-07 from CONTEXT.md; ProjectSettingsPage.jsx and BacklogPage.jsx 
 
 When a task's status is `IN_REVIEW`, the TaskCard should show a visual indicator without requiring the drawer to open.
 
-**Indicator:** Small badge below the title area: `text-xs px-1.5 py-0.5 rounded font-medium text-purple-400 bg-purple-500/10` — "En revisión"
+**Indicator:** Small badge below the title area: `text-xs px-1.5 py-0.5 rounded text-purple-400 bg-purple-500/10` — "En revisión"
 
 This reuses the exact badge pattern from `TASK_TYPE_COLORS` and `STATUS_BADGE` patterns in the codebase.
 
@@ -263,12 +265,16 @@ All copy in Spanish — consistent with existing codebase (confirmed by reading 
 | Primary CTA — complete task (DoD modal) | "Marcar como DONE" |
 | Primary CTA — save rejection reason | "Confirmar rechazo" |
 | Primary CTA — add DoD template item | "+" (matches ChecklistSection.jsx) |
+| Secondary action — dismiss DoD modal | "Dejar sin cambios" |
 | Empty state — Criterios tab, no AC items | "Sin criterios de aceptación. El Scrum Master o PO puede agregar ítems." |
 | Empty state — DoD tab, no snapshot | "No hay ítems de DoD para este sprint." |
 | Empty state — DoD template, no items | "No hay ítems de DoD. Agrega ítems para que se apliquen al iniciar el sprint." |
 | Empty state — DoD tab non-SM | "Solo el Scrum Master puede gestionar la plantilla de DoD." |
 | Error state — 422 gate rejection | Server message verbatim (Spanish from service layer): "La tarea tiene N criterio(s) de aceptación sin aprobar." / "La tarea tiene N ítem(s) de DoD sin completar." |
-| Error state — generic action failure | "Error al [acción]. Intenta de nuevo." |
+| Error state — submit for review fails | "Error al enviar la tarea a revisión. Intenta de nuevo." |
+| Error state — approve review fails | "Error al aprobar la revisión. Intenta de nuevo." |
+| Error state — reject review fails | "Error al rechazar la revisión. Intenta de nuevo." |
+| Error state — complete task (DoD modal) fails | "Error al completar la tarea. Intenta de nuevo." (displayed in modal error zone) |
 | Error state — rejection reason missing | "Se requiere una razón para rechazar la revisión." (server-side Zod, surfaced inline) |
 | Destructive confirmation — reject review | "Rechazar revisión": requires non-empty reason text before button activates. No separate confirm dialog — the reason input IS the confirmation gate. |
 | Status label — IN_REVIEW | "En revisión" |
@@ -328,3 +334,4 @@ No third-party component registries. All Phase 3 UI is built from Tailwind utili
 
 *Phase: 03-quality-gates*
 *UI-SPEC created: 2026-04-18*
+*UI-SPEC revised: 2026-04-18 — typography consolidated to 2 weights; dismiss copy updated; error strings expanded*
