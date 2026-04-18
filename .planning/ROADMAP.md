@@ -59,7 +59,15 @@
 - **Pitfall 8 (Moderate):** Refresh token rotation response must include the new refresh token — if the client is not updated to store the rotated token, all sessions will break on next refresh.
 - **Pitfall 14 (Moderate):** VIEWER enforcement must be done here, not deferred to Phase 2, because adding Scrum roles on top of an unenforced VIEWER creates two overlapping security holes.
 
-**Plans**: TBD
+**Plans:** 6 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Create permissions.js and refactor all 6 service files (INFR-01, INFR-03)
+- [ ] 01-02-PLAN.md — Add database indexes and create server/client enums files (INFR-02)
+- [ ] 01-03-PLAN.md — Fix refresh token rotation in auth.service.js + client axios update (INFR-04)
+- [ ] 01-04-PLAN.md — Add Company/Team schema models and run phase1_company_team migration (TENT-01, TENT-03, TENT-04, TENT-05)
+- [ ] 01-05-PLAN.md — Build companies/ and teams/ server modules + wire requireSameCompany (TENT-01, TENT-02, TENT-03, TENT-04, TENT-05)
+- [ ] 01-06-PLAN.md — Client company API + Zustand store + ProjectsPage update + vitest scaffolds (TENT-01, TENT-02)
 
 **UI hint**: yes
 
@@ -257,7 +265,7 @@ Cost data (hourly rates and computed cost totals) is visible only to SCRUM_MASTE
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/? | Not started | - |
+| 1. Foundation | 0/6 | Planned | - |
 | 2. Sprint Core | 0/? | Not started | - |
 | 3. Quality Gates | 0/? | Not started | - |
 | 4. Estimation & Cost | 0/? | Not started | - |
@@ -315,3 +323,4 @@ Cost data (hourly rates and computed cost totals) is visible only to SCRUM_MASTE
 ---
 
 *Roadmap created: 2026-04-17*
+*Phase 1 planned: 2026-04-17 — 6 plans across 2 waves*
