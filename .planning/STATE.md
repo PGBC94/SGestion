@@ -11,8 +11,8 @@
 |-------|-------|
 | Current Phase | 2 |
 | Active Phase | Phase 2: Sprint Core |
-| Current Plan | None — Phase 2 not yet planned |
-| Overall Status | Phase 1 complete (human-verified 2026-04-18). Ready to plan Phase 2. |
+| Current Plan | 02-01-PLAN.md (Wave 1 — start here) |
+| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 planned (2026-04-18) — 8 plans across 4 waves. Ready to execute. |
 | Phases Complete | 1 of 5 |
 
 ```

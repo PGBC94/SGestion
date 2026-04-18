@@ -3,7 +3,7 @@
 **Milestone:** v1 Beta
 **Granularity:** Fine
 **Coverage:** 39/39 v1 requirements mapped
-**Last updated:** 2026-04-17
+**Last updated:** 2026-04-18
 
 ---
 
@@ -115,7 +115,17 @@ Plans:
 - **Pitfall 11 (Minor):** New `SprintStatus` and `ScrumRole` enum values must be mirrored in `client/src/constants/enums.js` and `server/src/lib/enums.js` simultaneously with the Prisma migration.
 - **Pitfall 12 (Minor):** Sprint start/complete transitions are not optimistic — the client must wait for server confirmation before updating state. Do not apply the existing kanban optimistic pattern to these transitions.
 
-**Plans**: TBD
+**Plans**: 8 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Wave 0 test stubs + permissions guards + emitToProject + dual enum update (ROLE-01..05)
+- [ ] 02-02-PLAN.md — ScrumRole migration: enum + scrumRole column + data seed (ROLE-01)
+- [ ] 02-03-PLAN.md — Sprint migration: Sprint model + Task extensions + partial unique index (SPRT-01, SPRT-02, SPRT-04, SPRT-05)
+- [ ] 02-04-PLAN.md — Sprints server module: routes + controller + service + app.js (SPRT-01..04, ROLE-02, ROLE-05)
+- [ ] 02-05-PLAN.md — Backlog module + storyPoints lock + scrum-role endpoint + register routes (BKLG-01..04, SPRT-05, ROLE-03, ROLE-05)
+- [ ] 02-06-PLAN.md — Client stores and API layer: useSprintStore + useBacklogStore + sprints.api.js + backlog.api.js (SPRT-01, SPRT-03, BKLG-01..03)
+- [ ] 02-07-PLAN.md — SprintPage repurpose + SprintHeader with non-optimistic lifecycle controls (SPRT-01..03, ROLE-02)
+- [ ] 02-08-PLAN.md — BacklogPage + ProjectSettingsPage + TaskDetail storyPoints + App.jsx + Sidebar (BKLG-01..04, ROLE-01, ROLE-03, ROLE-04, SPRT-05)
 
 **UI hint**: yes
 
@@ -267,7 +277,7 @@ Cost data (hourly rates and computed cost totals) is visible only to SCRUM_MASTE
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 7/7 | Complete | 2026-04-18 |
-| 2. Sprint Core | 0/? | Not started | - |
+| 2. Sprint Core | 0/8 | In Progress | - |
 | 3. Quality Gates | 0/? | Not started | - |
 | 4. Estimation & Cost | 0/? | Not started | - |
 | 5. Productivity Analytics | 0/? | Not started | - |
@@ -325,3 +335,4 @@ Cost data (hourly rates and computed cost totals) is visible only to SCRUM_MASTE
 
 *Roadmap created: 2026-04-17*
 *Phase 1 planned: 2026-04-17 — 6 plans across 2 waves*
+*Phase 2 planned: 2026-04-18 — 8 plans across 4 waves*
