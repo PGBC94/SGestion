@@ -11,13 +11,13 @@
 |-------|-------|
 | Current Phase | 1 |
 | Active Phase | Phase 1: Foundation |
-| Current Plan | 01-06 (next: client layer + tests) |
-| Overall Status | Phase 1 in progress — Wave 2 executing (plan 01-05 complete) |
+| Current Plan | 01-06 COMPLETE — all 6 Phase 1 plans done, awaiting /gsd-verify-phase |
+| Overall Status | Phase 1 Wave 2 complete — all 6 plans executed, verification required before Phase 2 |
 | Phases Complete | 0 of 5 |
 
 ```
-Progress: [#         ] 10%
-Phase 1 [####......] Phase 2 [..........] Phase 3 [..........] Phase 4 [..........] Phase 5 [..........]
+Progress: [##        ] 15%
+Phase 1 [##########] Phase 2 [..........] Phase 3 [..........] Phase 4 [..........] Phase 5 [..........]
 ```
 
 ---
@@ -147,7 +147,7 @@ None currently.
 
 ## Session Continuity
 
-**Next action:** Execute plan 01-06 (client layer + integration tests for companies/teams).
+**Next action:** Run `/gsd-verify-phase` to verify Phase 1 completion before starting Phase 2.
 
 **Context to restore if session interrupted:**
 - Plans are in `.planning/phases/01-foundation/` — 6 plans (01-01 through 01-06), 2 waves

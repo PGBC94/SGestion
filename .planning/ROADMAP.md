@@ -67,7 +67,7 @@ Plans:
 - [ ] 01-03-PLAN.md — Fix refresh token rotation in auth.service.js + client axios update (INFR-04)
 - [x] 01-04-PLAN.md — Add Company/Team schema models and run phase1_company_team migration (TENT-01, TENT-03, TENT-04, TENT-05)
 - [x] 01-05-PLAN.md — Build companies/ and teams/ server modules + wire requireSameCompany (TENT-01, TENT-02, TENT-03, TENT-04, TENT-05)
-- [ ] 01-06-PLAN.md — Client company API + Zustand store + ProjectsPage update + vitest scaffolds (TENT-01, TENT-02)
+- [x] 01-06-PLAN.md — Client company API + Zustand store + ProjectsPage update + vitest scaffolds (TENT-01, TENT-02)
 
 **UI hint**: yes
 
@@ -265,7 +265,7 @@ Cost data (hourly rates and computed cost totals) is visible only to SCRUM_MASTE
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 4/6 | In Progress | - |
+| 1. Foundation | 6/6 | Complete (pending verify) | 2026-04-18 |
 | 2. Sprint Core | 0/? | Not started | - |
 | 3. Quality Gates | 0/? | Not started | - |
 | 4. Estimation & Cost | 0/? | Not started | - |
