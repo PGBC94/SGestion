@@ -11,8 +11,8 @@
 |-------|-------|
 | Current Phase | 1 |
 | Active Phase | Phase 1: Foundation |
-| Current Plan | Ready to execute — 6 plans in 2 waves |
-| Overall Status | Phase 1 planning complete, ready to execute |
+| Current Plan | 01-05 (next: companies/teams server modules) |
+| Overall Status | Phase 1 in progress — Wave 2 executing (plan 01-04 complete) |
 | Phases Complete | 0 of 5 |
 
 ```
@@ -147,7 +147,7 @@ None currently.
 
 ## Session Continuity
 
-**Next action:** Run `/gsd-execute-phase 1` to execute all 6 Phase 1 plans.
+**Next action:** Execute plan 01-05 (companies/teams server modules + requireSameCompany wiring).
 
 **Context to restore if session interrupted:**
 - Plans are in `.planning/phases/01-foundation/` — 6 plans (01-01 through 01-06), 2 waves
