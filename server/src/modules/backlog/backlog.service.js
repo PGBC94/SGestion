@@ -67,6 +67,13 @@ export async function moveToSprint(projectId, taskId, userId, sprintId) {
     throw err
   }
 
+  const task = await prisma.task.findUnique({ where: { id: taskId }, select: { projectId: true } })
+  if (!task || task.projectId !== projectId) {
+    const err = new Error('Tarea no encontrada en este proyecto.')
+    err.status = 404
+    throw err
+  }
+
   return prisma.task.update({
     where: { id: taskId },
     data: { sprintId, committedAt: new Date() },
