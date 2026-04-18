@@ -3,6 +3,7 @@ import {
   getProjectMember,
   requireProjectMember,
   requireNotViewer,
+  requireSameCompany,
 } from '../../lib/permissions.js'
 
 async function getTaskAndValidateMember(taskId, userId) {
@@ -12,6 +13,8 @@ async function getTaskAndValidateMember(taskId, userId) {
     err.status = 404
     throw err
   }
+  const project = await prisma.project.findUnique({ where: { id: task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(task.projectId, userId)
   requireProjectMember(member)
   return { task, member }
@@ -52,6 +55,8 @@ export async function updateBug(bugId, userId, data) {
     err.status = 404
     throw err
   }
+  const project = await prisma.project.findUnique({ where: { id: bug.task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(bug.task.projectId, userId)
   requireProjectMember(member)
   requireNotViewer(member)
@@ -68,6 +73,8 @@ export async function deleteBug(bugId, userId) {
     err.status = 404
     throw err
   }
+  const project = await prisma.project.findUnique({ where: { id: bug.task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(bug.task.projectId, userId)
   requireProjectMember(member)
   requireNotViewer(member)

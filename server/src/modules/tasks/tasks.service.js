@@ -4,6 +4,7 @@ import {
   requireProjectMember,
   requireOwnerOrAdmin,
   requireNotViewer,
+  requireSameCompany,
 } from '../../lib/permissions.js'
 
 function requireTask(task) {
@@ -15,6 +16,9 @@ function requireTask(task) {
 }
 
 export async function getTasks(projectId, userId, filters = {}) {
+  const project = await prisma.project.findUnique({ where: { id: projectId } })
+  if (!project) { const err = new Error('Proyecto no encontrado.'); err.status = 404; throw err }
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(projectId, userId)
   requireProjectMember(member)
 
@@ -46,6 +50,9 @@ export async function getTasks(projectId, userId, filters = {}) {
 }
 
 export async function createTask(projectId, userId, data) {
+  const project = await prisma.project.findUnique({ where: { id: projectId } })
+  if (!project) { const err = new Error('Proyecto no encontrado.'); err.status = 404; throw err }
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(projectId, userId)
   requireProjectMember(member)
   requireNotViewer(member)
@@ -87,6 +94,8 @@ export async function getTask(taskId, userId) {
 
   requireTask(task)
 
+  const project = await prisma.project.findUnique({ where: { id: task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(task.projectId, userId)
   requireProjectMember(member)
 
@@ -97,6 +106,8 @@ export async function updateTask(taskId, userId, data) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
   requireTask(task)
 
+  const project = await prisma.project.findUnique({ where: { id: task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(task.projectId, userId)
   requireProjectMember(member)
   requireNotViewer(member)
@@ -118,6 +129,8 @@ export async function deleteTask(taskId, userId) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
   requireTask(task)
 
+  const project = await prisma.project.findUnique({ where: { id: task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(task.projectId, userId)
   requireOwnerOrAdmin(member)
 
@@ -128,6 +141,8 @@ export async function updateStatus(taskId, userId, status) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
   requireTask(task)
 
+  const project = await prisma.project.findUnique({ where: { id: task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(task.projectId, userId)
   requireProjectMember(member)
   requireNotViewer(member)
@@ -154,6 +169,8 @@ export async function reorderTasks(userId, updates) {
 
   const projectIds = [...new Set(tasks.map((t) => t.projectId))]
   for (const projectId of projectIds) {
+    const project = await prisma.project.findUnique({ where: { id: projectId } })
+    await requireSameCompany(project, userId)
     const member = await getProjectMember(projectId, userId)
     requireProjectMember(member)
     requireNotViewer(member)
@@ -182,6 +199,8 @@ export async function addLabel(taskId, userId, labelId) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
   requireTask(task)
 
+  const project = await prisma.project.findUnique({ where: { id: task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(task.projectId, userId)
   requireProjectMember(member)
   requireNotViewer(member)
@@ -211,6 +230,8 @@ export async function removeLabel(taskId, userId, labelId) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
   requireTask(task)
 
+  const project = await prisma.project.findUnique({ where: { id: task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(task.projectId, userId)
   requireProjectMember(member)
   requireNotViewer(member)

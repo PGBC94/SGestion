@@ -4,6 +4,7 @@ import {
   requireProjectMember,
   requireOwnerOrAdmin,
   requireOwner,
+  requireSameCompany,
 } from '../../lib/permissions.js'
 
 function requireProject(project) {
@@ -59,6 +60,7 @@ export async function getProjectById(projectId, userId) {
   })
 
   requireProject(project)
+  await requireSameCompany(project, userId)
 
   const isMember = project.members.some((m) => m.userId === userId)
   if (!isMember) {
@@ -73,6 +75,7 @@ export async function getProjectById(projectId, userId) {
 export async function updateProject(projectId, userId, data) {
   const project = await prisma.project.findUnique({ where: { id: projectId } })
   requireProject(project)
+  await requireSameCompany(project, userId)
 
   const member = await getProjectMember(projectId, userId)
   requireOwnerOrAdmin(member)
@@ -86,6 +89,7 @@ export async function updateProject(projectId, userId, data) {
 export async function deleteProject(projectId, userId) {
   const project = await prisma.project.findUnique({ where: { id: projectId } })
   requireProject(project)
+  await requireSameCompany(project, userId)
 
   const member = await getProjectMember(projectId, userId)
   requireOwner(member)
@@ -96,6 +100,7 @@ export async function deleteProject(projectId, userId) {
 export async function addMember(projectId, callerId, { email, role }) {
   const project = await prisma.project.findUnique({ where: { id: projectId } })
   requireProject(project)
+  await requireSameCompany(project, callerId)
 
   const caller = await getProjectMember(projectId, callerId)
   requireOwnerOrAdmin(caller)
@@ -131,6 +136,7 @@ export async function addMember(projectId, callerId, { email, role }) {
 export async function removeMember(projectId, callerId, targetUserId) {
   const project = await prisma.project.findUnique({ where: { id: projectId } })
   requireProject(project)
+  await requireSameCompany(project, callerId)
 
   const caller = await getProjectMember(projectId, callerId)
   requireOwnerOrAdmin(caller)

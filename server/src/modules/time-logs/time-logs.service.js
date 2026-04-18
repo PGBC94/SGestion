@@ -3,6 +3,7 @@ import {
   getProjectMember,
   requireProjectMember,
   requireNotViewer,
+  requireSameCompany,
 } from '../../lib/permissions.js'
 
 async function getTaskAndValidateMember(taskId, userId) {
@@ -12,6 +13,8 @@ async function getTaskAndValidateMember(taskId, userId) {
     err.status = 404
     throw err
   }
+  const project = await prisma.project.findUnique({ where: { id: task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(task.projectId, userId)
   requireProjectMember(member)
   return { task, member }
@@ -61,6 +64,8 @@ export async function stopTimer(logId, userId) {
     throw err
   }
   // Member lookup and VIEWER check before ownership check
+  const project = await prisma.project.findUnique({ where: { id: log.task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(log.task.projectId, userId)
   requireProjectMember(member)
   requireNotViewer(member)
@@ -95,6 +100,8 @@ export async function updateLog(logId, userId, data) {
     err.status = 404
     throw err
   }
+  const project = await prisma.project.findUnique({ where: { id: log.task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(log.task.projectId, userId)
   requireProjectMember(member)
   requireNotViewer(member)
@@ -126,6 +133,8 @@ export async function deleteLog(logId, userId) {
     err.status = 404
     throw err
   }
+  const project = await prisma.project.findUnique({ where: { id: log.task.projectId } })
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(log.task.projectId, userId)
   requireProjectMember(member)
   requireNotViewer(member)
@@ -142,6 +151,9 @@ export async function getTotalTime(taskId, userId) {
 }
 
 export async function getProjectTimeLogs(projectId, userId) {
+  const project = await prisma.project.findUnique({ where: { id: projectId } })
+  if (!project) { const err = new Error('Proyecto no encontrado.'); err.status = 404; throw err }
+  await requireSameCompany(project, userId)
   const member = await getProjectMember(projectId, userId)
   requireProjectMember(member)
 
