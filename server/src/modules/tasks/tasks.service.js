@@ -112,6 +112,20 @@ export async function updateTask(taskId, userId, data) {
   requireProjectMember(member)
   requireNotViewer(member)
 
+  if (data.storyPoints !== undefined) {
+    if (task.sprintId) {
+      const sprint = await prisma.sprint.findUnique({
+        where: { id: task.sprintId },
+        select: { status: true },
+      })
+      if (sprint?.status === 'ACTIVE') {
+        const err = new Error('Los puntos de historia no se pueden modificar durante un sprint activo.')
+        err.status = 422
+        throw err
+      }
+    }
+  }
+
   return prisma.task.update({
     where: { id: taskId },
     data,

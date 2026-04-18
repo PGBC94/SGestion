@@ -14,6 +14,7 @@ import labelsRoutes from './modules/labels/labels.routes.js'
 import companiesRoutes from './modules/companies/companies.routes.js'
 import teamsRoutes from './modules/teams/teams.routes.js'
 import sprintsRoutes from './modules/sprints/sprints.routes.js'
+import backlogRoutes from './modules/backlog/backlog.routes.js'
 
 const app = express()
 
@@ -61,6 +62,7 @@ app.use('/api/teams', teamsRoutes)
 
 // ─── Phase 2 routes ───────────────────────────────────────────────────────────
 app.use('/api', sprintsRoutes)
+app.use('/api', backlogRoutes)
 app.use('/api', tasksRoutes)
 app.use('/api', checklistsRoutes)
 app.use('/api', bugsRoutes)
