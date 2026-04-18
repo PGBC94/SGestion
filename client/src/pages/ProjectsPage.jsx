@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getProjects, createProject } from '../api/projects.api.js'
+import { getCompanies, listProjects as listCompanyProjects } from '../api/companies.api.js'
 import useProjectStore from '../stores/useProjectStore.js'
+import useCompanyStore from '../stores/useCompanyStore.js'
 
 const COLOR_OPTIONS = [
   '#6366f1', '#8b5cf6', '#ec4899', '#ef4444',
@@ -11,18 +13,29 @@ const COLOR_OPTIONS = [
 
 export default function ProjectsPage() {
   const { projects, setProjects, addProject } = useProjectStore()
+  const { companies, currentCompany, setCompanies, setCurrentCompany } = useCompanyStore()
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
   const [form, setForm] = useState({ name: '', description: '', color: '#6366f1' })
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState('')
 
+  // Load companies on mount
   useEffect(() => {
-    getProjects()
+    getCompanies().then(setCompanies).catch(() => {})
+  }, [])
+
+  // Load projects — scoped to currentCompany if one is selected
+  useEffect(() => {
+    setLoading(true)
+    const fetch = currentCompany
+      ? listCompanyProjects(currentCompany.id)
+      : getProjects()
+    fetch
       .then(setProjects)
       .catch(() => {})
       .finally(() => setLoading(false))
-  }, [setProjects])
+  }, [currentCompany, setProjects])
 
   const handleCreate = async (e) => {
     e.preventDefault()
@@ -62,6 +75,27 @@ export default function ProjectsPage() {
           + Nuevo proyecto
         </button>
       </div>
+
+      {companies.length > 0 && (
+        <div className="mb-6">
+          <label className="block text-sm text-gray-400 mb-2">Empresa</label>
+          <select
+            value={currentCompany?.id ?? ''}
+            onChange={(e) => {
+              const selected = companies.find((c) => c.id === e.target.value) ?? null
+              setCurrentCompany(selected)
+            }}
+            className="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500"
+          >
+            <option value="">Todos mis proyectos</option>
+            {companies.map((company) => (
+              <option key={company.id} value={company.id}>
+                {company.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {projects.length === 0 ? (
         <div className="text-center py-20 text-gray-500">
