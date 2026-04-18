@@ -16,8 +16,12 @@ function generateRefreshToken(payload) {
 }
 
 function refreshTokenExpiresAt() {
-  // 7 days from now
-  return new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+  const raw = env.JWT_REFRESH_EXPIRES_IN  // e.g. "7d", "2h", "30m"
+  const match = /^(\d+)([smhd])$/.exec(raw)
+  if (!match) return new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)  // fallback: 7 days
+  const n = parseInt(match[1], 10)
+  const unit = { s: 1000, m: 60000, h: 3600000, d: 86400000 }[match[2]]
+  return new Date(Date.now() + n * unit)
 }
 
 function sanitizeUser(user) {
@@ -85,6 +89,7 @@ export async function login({ email, password }) {
 }
 
 export async function refresh({ refreshToken }) {
+  // Step 1: verify JWT signature first (cheap, no DB hit)
   let payload
   try {
     payload = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET)
@@ -94,19 +99,36 @@ export async function refresh({ refreshToken }) {
     throw err
   }
 
-  const stored = await prisma.refreshToken.findUnique({
-    where: { token: refreshToken },
+  // Step 2: atomic DB operation — delete consumed token + issue new pair
+  const result = await prisma.$transaction(async (tx) => {
+    const stored = await tx.refreshToken.findUnique({
+      where: { token: refreshToken },
+    })
+    if (!stored || stored.expiresAt < new Date()) {
+      const err = new Error('Refresh token inválido o expirado.')
+      err.status = 401
+      throw err
+    }
+
+    // Delete consumed token — replaying this token now returns 401
+    await tx.refreshToken.delete({ where: { token: refreshToken } })
+
+    const tokenPayload = { sub: payload.sub, role: payload.role }
+    const newAccessToken = generateAccessToken(tokenPayload)
+    const newRefreshToken = generateRefreshToken(tokenPayload)
+
+    await tx.refreshToken.create({
+      data: {
+        token: newRefreshToken,
+        userId: payload.sub,
+        expiresAt: refreshTokenExpiresAt(),
+      },
+    })
+
+    return { accessToken: newAccessToken, refreshToken: newRefreshToken }
   })
 
-  if (!stored || stored.expiresAt < new Date()) {
-    const err = new Error('Refresh token inválido o expirado.')
-    err.status = 401
-    throw err
-  }
-
-  const accessToken = generateAccessToken({ sub: payload.sub, role: payload.role })
-
-  return { accessToken }
+  return result
 }
 
 export async function logout({ refreshToken }) {
