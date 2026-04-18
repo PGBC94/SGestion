@@ -149,14 +149,14 @@ None currently.
 
 ## Session Continuity
 
-**Next action:** `/gsd-discuss-phase 2` or `/gsd-plan-phase 2` to begin Phase 2: Sprint Core.
+**Next action:** `/gsd-plan-phase 2` — context captured, ready to plan.
 
 **Context to restore if session interrupted:**
 - Phase 1 fully complete and human-verified (2026-04-18)
-- INFR-01 hard gate cleared — grep for getMember/requireMember in modules returns empty
-- Phase 2 not yet planned — start with discuss or plan-phase
-- Key Phase 2 constraint: Sprint partial unique index MUST be in the Sprint migration (SPRT-02)
-- Key Phase 2 constraint: Use separate nullable `scrumRole` column, not ALTER TYPE extension
+- Phase 2 context captured (2026-04-18) — see `.planning/phases/02-sprint-core/02-CONTEXT.md`
+- Key decisions locked: BoardPage → SprintPage, BACKLOG column retired, Sprint+Backlog nav, Project Settings for role UI, per-card 'Add to sprint' button, DnD backlog list
+- Key constraint: Sprint partial unique index MUST be in Sprint migration (SPRT-02)
+- Key constraint: Separate nullable `scrumRole` column, not ALTER TYPE extension
 
 ---
 
