@@ -56,6 +56,12 @@ enum ProjectRole {
   VIEWER
 }
 
+enum CompanyRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
 enum NotificationType {
   TASK_ASSIGNED
   COMMENT_ADDED
@@ -84,6 +90,8 @@ model User {
   comments       Comment[]
   notifications  Notification[]
   chatMessages   ChatMessage[]
+  companyMembers CompanyMember[]
+  teamMembers    TeamMember[]
 }
 
 model Project {
@@ -96,12 +104,18 @@ model Project {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
+  companyId String?
+  company   Company?      @relation(fields: [companyId], references: [id])
+  teams     TeamProject[]
+
   owner   User            @relation("ProjectOwner", fields: [ownerId], references: [id])
   members ProjectMember[]
   tasks   Task[]
   labels  Label[]
   notifications Notification[]
   chatMessages  ChatMessage[]
+
+  @@index([companyId])
 }
 
 model ProjectMember {
@@ -256,4 +270,62 @@ model ChatMessage {
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   author  User    @relation(fields: [authorId], references: [id])
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members  CompanyMember[]
+  projects Project[]
+  teams    Team[]
+}
+
+model CompanyMember {
+  id        String      @id @default(cuid())
+  companyId String
+  userId    String
+  role      CompanyRole @default(MEMBER)
+  joinedAt  DateTime    @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, userId])
+  @@index([userId])
+}
+
+model Team {
+  id        String   @id @default(cuid())
+  name      String
+  companyId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company  Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  members  TeamMember[]
+  projects TeamProject[]
+}
+
+model TeamMember {
+  teamId String
+  userId String
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+}
+
+model TeamProject {
+  teamId    String
+  projectId String
+
+  team    Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, projectId])
 }
