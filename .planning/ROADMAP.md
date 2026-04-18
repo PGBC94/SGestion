@@ -66,7 +66,7 @@ Plans:
 - [ ] 01-02-PLAN.md — Add database indexes and create server/client enums files (INFR-02)
 - [ ] 01-03-PLAN.md — Fix refresh token rotation in auth.service.js + client axios update (INFR-04)
 - [x] 01-04-PLAN.md — Add Company/Team schema models and run phase1_company_team migration (TENT-01, TENT-03, TENT-04, TENT-05)
-- [ ] 01-05-PLAN.md — Build companies/ and teams/ server modules + wire requireSameCompany (TENT-01, TENT-02, TENT-03, TENT-04, TENT-05)
+- [x] 01-05-PLAN.md — Build companies/ and teams/ server modules + wire requireSameCompany (TENT-01, TENT-02, TENT-03, TENT-04, TENT-05)
 - [ ] 01-06-PLAN.md — Client company API + Zustand store + ProjectsPage update + vitest scaffolds (TENT-01, TENT-02)
 
 **UI hint**: yes

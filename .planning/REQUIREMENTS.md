@@ -7,11 +7,11 @@
 
 ### Multi-Tenancy
 
-- [ ] **TENT-01**: User can create a company/organization as the top-level tenant boundary
-- [ ] **TENT-02**: Company admin can invite users to the company by email
-- [ ] **TENT-03**: Company admin can create teams and assign company members to teams
-- [ ] **TENT-04**: Teams can be assigned to projects within the company
-- [ ] **TENT-05**: All project data is scoped to its company — cross-company access is blocked server-side
+- [x] **TENT-01**: User can create a company/organization as the top-level tenant boundary
+- [x] **TENT-02**: Company admin can invite users to the company by email
+- [x] **TENT-03**: Company admin can create teams and assign company members to teams
+- [x] **TENT-04**: Teams can be assigned to projects within the company
+- [x] **TENT-05**: All project data is scoped to its company — cross-company access is blocked server-side
 
 ### Scrum Roles
 
