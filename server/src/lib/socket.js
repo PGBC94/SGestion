@@ -5,3 +5,9 @@ export const setIO = (io) => {
 }
 
 export const getIO = () => _io
+
+export function emitToProject(projectId, event, data) {
+  const io = getIO()
+  if (!io) return
+  io.to(`project:${projectId}`).emit(event, data)
+}

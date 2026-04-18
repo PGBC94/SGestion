@@ -88,3 +88,36 @@ export const BUG_STATUS_LABELS = {
   [BugStatus.FIXED]: 'Corregido',
   [BugStatus.CLOSED]: 'Cerrado',
 }
+
+export const ScrumRole = {
+  SCRUM_MASTER: 'SCRUM_MASTER',
+  PRODUCT_OWNER: 'PRODUCT_OWNER',
+  DEVELOPER: 'DEVELOPER',
+  VIEWER: 'VIEWER',
+}
+
+export const SprintStatus = {
+  PLANNING: 'PLANNING',
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
+}
+
+export const SPRINT_KANBAN_COLUMNS = [
+  { key: TaskStatus.TODO, label: 'Por hacer' },
+  { key: TaskStatus.IN_PROGRESS, label: 'En progreso' },
+  { key: TaskStatus.IN_REVIEW, label: 'En revisión' },
+  { key: TaskStatus.DONE, label: 'Completado' },
+]
+
+export const SCRUM_ROLE_LABELS = {
+  [ScrumRole.SCRUM_MASTER]: 'Scrum Master',
+  [ScrumRole.PRODUCT_OWNER]: 'Product Owner',
+  [ScrumRole.DEVELOPER]: 'Developer',
+  [ScrumRole.VIEWER]: 'Viewer',
+}
+
+export const SPRINT_STATUS_LABELS = {
+  [SprintStatus.PLANNING]: 'Planificación',
+  [SprintStatus.ACTIVE]: 'Activo',
+  [SprintStatus.COMPLETED]: 'Completado',
+}

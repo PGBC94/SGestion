@@ -22,3 +22,16 @@ export const CompanyRole = {
   ADMIN: 'ADMIN',
   MEMBER: 'MEMBER',
 }
+
+export const ScrumRole = {
+  SCRUM_MASTER: 'SCRUM_MASTER',
+  PRODUCT_OWNER: 'PRODUCT_OWNER',
+  DEVELOPER: 'DEVELOPER',
+  VIEWER: 'VIEWER',
+}
+
+export const SprintStatus = {
+  PLANNING: 'PLANNING',
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
+}
