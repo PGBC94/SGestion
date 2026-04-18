@@ -853,22 +853,25 @@ Phase 1 is not a rename/refactor phase — no existing stored data uses strings 
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **`@@index([sprintId, assigneeId, status])` on Task in Phase 1**
    - What we know: INFR-02 lists this index; `sprintId` field does not exist on Task yet
    - What's unclear: Does INFR-02 require adding `sprintId String?` to Task in Phase 1 (inert field now, used in Phase 2) to satisfy the index requirement?
    - Recommendation: Split — add the three indexes that can exist now (`projectId,status` on Task; `taskId` on TimeLog; `userId` on ProjectMember) in Phase 1. Add the compound `sprintId,assigneeId,status` index in Phase 2's Sprint migration alongside the `sprintId` field itself.
+   - **RESOLVED: Deferred to Phase 2 alongside sprintId field — Plan 01-02 adds only the three indexes that can exist now (`@@index([projectId, status])` on Task, `@@index([taskId])` on TimeLog, `@@index([userId])` on ProjectMember).**
 
 2. **`requireSameCompany` timing: enforce before or after companyId is broadly populated?**
    - What we know: Existing projects have `companyId = null` (field is nullable). The guard must handle null gracefully or all existing project access breaks.
    - What's unclear: Whether legacy (pre-company) projects should remain accessible to anyone, or should require explicit company assignment.
    - Recommendation: Guard allows access when `project.companyId IS NULL` (legacy projects). Document this as a migration consideration — once users start assigning companies, enforce strictly.
+   - **RESOLVED: Guard allows null companyId (legacy projects pass through) — implemented in `requireSameCompany` with `if (!project.companyId) return`.**
 
 3. **`TeamProject` join: does assigning a team to a project also grant its members ProjectMember entries?**
    - What we know: `TeamProject` records the assignment. `ProjectMember` controls access.
    - What's unclear: Whether team assignment should auto-create ProjectMember rows for all team members.
    - Recommendation: Auto-create ProjectMember rows with `role: MEMBER` on team-to-project assignment. Without this, team assignment is decorative. [ASSUMED — confirm with user]
+   - **RESOLVED: Plan 01-05 upserts ProjectMember rows (role: MEMBER) for all team members inside the `assignToProject` transaction.**
 
 ---
 
