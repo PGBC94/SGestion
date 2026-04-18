@@ -11,6 +11,8 @@ import checklistsRoutes from './modules/checklists/checklists.routes.js'
 import bugsRoutes from './modules/bugs/bugs.routes.js'
 import timeLogsRoutes from './modules/time-logs/time-logs.routes.js'
 import labelsRoutes from './modules/labels/labels.routes.js'
+import companiesRoutes from './modules/companies/companies.routes.js'
+import teamsRoutes from './modules/teams/teams.routes.js'
 
 const app = express()
 
@@ -51,6 +53,10 @@ app.use('/api/auth', authRoutes)
 
 // ─── Projects routes ──────────────────────────────────────────────────────────
 app.use('/api/projects', projectsRoutes)
+
+// ─── Companies & Teams routes ─────────────────────────────────────────────────
+app.use('/api/companies', companiesRoutes)
+app.use('/api/teams', teamsRoutes)
 
 // ─── Phase 2 routes ───────────────────────────────────────────────────────────
 app.use('/api', tasksRoutes)
