@@ -4,6 +4,14 @@
   "parallelization": true,
   "commit_docs": true,
   "model_profile": "balanced",
+  "models": {
+    "executor": "opus",
+    "researcher": "sonnet",
+    "planner": "sonnet",
+    "roadmapper": "sonnet",
+    "verifier": "sonnet",
+    "plan_checker": "sonnet"
+  },
   "workflow": {
     "research": true,
     "plan_check": true,
