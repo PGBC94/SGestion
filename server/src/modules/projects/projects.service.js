@@ -140,6 +140,13 @@ export async function updateScrumRole(projectId, callerId, memberId, scrumRole) 
   const caller = await getProjectMember(projectId, callerId)
   requireOwnerOrAdmin(caller)
 
+  const target = await getProjectMember(projectId, memberId)
+  if (!target) {
+    const err = new Error('Miembro no encontrado en este proyecto.')
+    err.status = 404
+    throw err
+  }
+
   return prisma.projectMember.update({
     where: { projectId_userId: { projectId, userId: memberId } },
     data: { scrumRole },
