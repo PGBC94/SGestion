@@ -1,18 +1,9 @@
 import { prisma } from '../../lib/prisma.js'
-
-async function getMember(projectId, userId) {
-  return prisma.projectMember.findUnique({
-    where: { projectId_userId: { projectId, userId } },
-  })
-}
-
-function requireMember(member) {
-  if (!member) {
-    const err = new Error('No tienes acceso a este proyecto.')
-    err.status = 403
-    throw err
-  }
-}
+import {
+  getProjectMember,
+  requireProjectMember,
+  requireNotViewer,
+} from '../../lib/permissions.js'
 
 async function getTaskAndValidateMember(taskId, userId) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
@@ -21,9 +12,9 @@ async function getTaskAndValidateMember(taskId, userId) {
     err.status = 404
     throw err
   }
-  const member = await getMember(task.projectId, userId)
-  requireMember(member)
-  return task
+  const member = await getProjectMember(task.projectId, userId)
+  requireProjectMember(member)
+  return { task, member }
 }
 
 export async function getTimeLogs(taskId, userId) {
@@ -36,7 +27,8 @@ export async function getTimeLogs(taskId, userId) {
 }
 
 export async function startTimer(taskId, userId) {
-  await getTaskAndValidateMember(taskId, userId)
+  const { member } = await getTaskAndValidateMember(taskId, userId)
+  requireNotViewer(member)
 
   // Check if user has active timer anywhere
   const activeLog = await prisma.timeLog.findFirst({
@@ -68,6 +60,10 @@ export async function stopTimer(logId, userId) {
     err.status = 404
     throw err
   }
+  // Member lookup and VIEWER check before ownership check
+  const member = await getProjectMember(log.task.projectId, userId)
+  requireProjectMember(member)
+  requireNotViewer(member)
   if (log.userId !== userId) {
     const err = new Error('No puedes detener el timer de otro usuario.')
     err.status = 403
@@ -99,8 +95,9 @@ export async function updateLog(logId, userId, data) {
     err.status = 404
     throw err
   }
-  const member = await getMember(log.task.projectId, userId)
-  requireMember(member)
+  const member = await getProjectMember(log.task.projectId, userId)
+  requireProjectMember(member)
+  requireNotViewer(member)
 
   // Recalculate duration if dates changed
   const updateData = { ...data }
@@ -129,8 +126,9 @@ export async function deleteLog(logId, userId) {
     err.status = 404
     throw err
   }
-  const member = await getMember(log.task.projectId, userId)
-  requireMember(member)
+  const member = await getProjectMember(log.task.projectId, userId)
+  requireProjectMember(member)
+  requireNotViewer(member)
   await prisma.timeLog.delete({ where: { id: logId } })
 }
 
@@ -144,8 +142,8 @@ export async function getTotalTime(taskId, userId) {
 }
 
 export async function getProjectTimeLogs(projectId, userId) {
-  const member = await getMember(projectId, userId)
-  requireMember(member)
+  const member = await getProjectMember(projectId, userId)
+  requireProjectMember(member)
 
   return prisma.timeLog.findMany({
     where: { task: { projectId } },

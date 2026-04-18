@@ -1,18 +1,9 @@
 import { prisma } from '../../lib/prisma.js'
-
-async function getMember(projectId, userId) {
-  return prisma.projectMember.findUnique({
-    where: { projectId_userId: { projectId, userId } },
-  })
-}
-
-function requireMember(member) {
-  if (!member) {
-    const err = new Error('No tienes acceso a este proyecto.')
-    err.status = 403
-    throw err
-  }
-}
+import {
+  getProjectMember,
+  requireProjectMember,
+  requireNotViewer,
+} from '../../lib/permissions.js'
 
 async function getTaskAndValidateMember(taskId, userId) {
   const task = await prisma.task.findUnique({ where: { id: taskId } })
@@ -21,9 +12,9 @@ async function getTaskAndValidateMember(taskId, userId) {
     err.status = 404
     throw err
   }
-  const member = await getMember(task.projectId, userId)
-  requireMember(member)
-  return task
+  const member = await getProjectMember(task.projectId, userId)
+  requireProjectMember(member)
+  return { task, member }
 }
 
 export async function getChecklist(taskId, userId) {
@@ -35,7 +26,8 @@ export async function getChecklist(taskId, userId) {
 }
 
 export async function createItem(taskId, userId, { text }) {
-  await getTaskAndValidateMember(taskId, userId)
+  const { member } = await getTaskAndValidateMember(taskId, userId)
+  requireNotViewer(member)
   const count = await prisma.checklistItem.count({ where: { taskId } })
   return prisma.checklistItem.create({
     data: { taskId, text, order: count },
@@ -49,7 +41,8 @@ export async function updateItem(itemId, userId, data) {
     err.status = 404
     throw err
   }
-  await getTaskAndValidateMember(item.taskId, userId)
+  const { member } = await getTaskAndValidateMember(item.taskId, userId)
+  requireNotViewer(member)
   return prisma.checklistItem.update({ where: { id: itemId }, data })
 }
 
@@ -60,12 +53,14 @@ export async function deleteItem(itemId, userId) {
     err.status = 404
     throw err
   }
-  await getTaskAndValidateMember(item.taskId, userId)
+  const { member } = await getTaskAndValidateMember(item.taskId, userId)
+  requireNotViewer(member)
   await prisma.checklistItem.delete({ where: { id: itemId } })
 }
 
 export async function reorderItems(taskId, userId, updates) {
-  await getTaskAndValidateMember(taskId, userId)
+  const { member } = await getTaskAndValidateMember(taskId, userId)
+  requireNotViewer(member)
   await prisma.$transaction(
     updates.map((u) =>
       prisma.checklistItem.update({
