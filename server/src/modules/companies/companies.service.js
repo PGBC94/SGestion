@@ -75,6 +75,17 @@ export async function inviteMember(companyId, callerId, { email, role }) {
 export async function removeMember(companyId, callerId, targetUserId) {
   const caller = await getCompanyMember(companyId, callerId)
   requireCompanyAdmin(caller)
+  const target = await getCompanyMember(companyId, targetUserId)
+  if (!target) {
+    const err = new Error('El usuario no es miembro de esta empresa.')
+    err.status = 404
+    throw err
+  }
+  if (target.role === 'OWNER') {
+    const err = new Error('No puedes eliminar al propietario de la empresa.')
+    err.status = 400
+    throw err
+  }
   await prisma.companyMember.delete({
     where: { companyId_userId: { companyId, userId: targetUserId } },
   })
