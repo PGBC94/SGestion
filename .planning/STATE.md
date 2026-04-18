@@ -9,15 +9,15 @@
 
 | Field | Value |
 |-------|-------|
-| Current Phase | 2 |
-| Active Phase | Phase 2: Sprint Core |
-| Current Plan | 02-01-PLAN.md (Wave 1 — start here) |
-| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 planned (2026-04-18) — 8 plans across 4 waves. Ready to execute. |
-| Phases Complete | 1 of 5 |
+| Current Phase | 3 |
+| Active Phase | Phase 3: Quality Gates |
+| Current Plan | — (not yet planned) |
+| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 complete (human-approved 2026-04-18). Phase 3 not yet planned. |
+| Phases Complete | 2 of 5 |
 
 ```
-Progress: [##########..........] 20%
-Phase 1 [##########] Phase 2 [..........] Phase 3 [..........] Phase 4 [..........] Phase 5 [..........]
+Progress: [####################....................] 40%
+Phase 1 [##########] Phase 2 [##########] Phase 3 [..........] Phase 4 [..........] Phase 5 [..........]
 ```
 
 ---
@@ -27,6 +27,7 @@ Phase 1 [##########] Phase 2 [..........] Phase 3 [..........] Phase 4 [........
 | Phase | Completed | Notes |
 |-------|-----------|-------|
 | Phase 1: Foundation | 2026-04-18 | 7/7 plans, human-verified — permissions.js, company/team hierarchy, auth fixes |
+| Phase 2: Sprint Core | 2026-04-18 | 8/8 plans, human-approved — Scrum roles, sprint lifecycle, backlog, story points |
 
 ---
 
@@ -149,14 +150,14 @@ None currently.
 
 ## Session Continuity
 
-**Next action:** `/gsd-plan-phase 2` — context captured, ready to plan.
+**Next action:** `/gsd-plan-phase 3` — Quality Gates (AC + DoD + DONE gate enforcement).
 
 **Context to restore if session interrupted:**
 - Phase 1 fully complete and human-verified (2026-04-18)
-- Phase 2 context captured (2026-04-18) — see `.planning/phases/02-sprint-core/02-CONTEXT.md`
-- Key decisions locked: BoardPage → SprintPage, BACKLOG column retired, Sprint+Backlog nav, Project Settings for role UI, per-card 'Add to sprint' button, DnD backlog list
-- Key constraint: Sprint partial unique index MUST be in Sprint migration (SPRT-02)
-- Key constraint: Separate nullable `scrumRole` column, not ALTER TYPE extension
+- Phase 2 fully complete and human-approved (2026-04-18) — Scrum roles, sprint lifecycle, backlog, story points
+- Phase 3 not yet planned — run `/gsd-plan-phase 3` to begin
+- Key constraint for Phase 3: `assertDodAcClear()` must be called on ALL 3 DONE code paths (updateStatus, updateTask, reorderTasks)
+- Key constraint for Phase 3: DoD snapshot inside startSprint transaction (PLANNING → ACTIVE), not at task creation
 
 ---
 

@@ -10,7 +10,7 @@
 ## Phases
 
 - [x] **Phase 1: Foundation** — Permissions consolidation, security hardening, and multi-tenant company/team structure
-- [ ] **Phase 2: Sprint Core** — Scrum roles, sprint lifecycle, backlog management, and story points
+- [x] **Phase 2: Sprint Core** — Scrum roles, sprint lifecycle, backlog management, and story points
 - [ ] **Phase 3: Quality Gates** — Acceptance Criteria, Definition of Done, DONE gate enforcement, and AC review workflow
 - [ ] **Phase 4: Estimation & Cost** — Hourly rates, estimated vs. actual cost calculations, and role-gated cost visibility
 - [ ] **Phase 5: Productivity Analytics** — Per-developer velocity, commitment rate, quality pass rate, and sprint dashboard
@@ -118,14 +118,14 @@ Plans:
 **Plans**: 8 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Wave 0 test stubs + permissions guards + emitToProject + dual enum update (ROLE-01..05)
-- [ ] 02-02-PLAN.md — ScrumRole migration: enum + scrumRole column + data seed (ROLE-01)
-- [ ] 02-03-PLAN.md — Sprint migration: Sprint model + Task extensions + partial unique index (SPRT-01, SPRT-02, SPRT-04, SPRT-05)
-- [ ] 02-04-PLAN.md — Sprints server module: routes + controller + service + app.js (SPRT-01..04, ROLE-02, ROLE-05)
-- [ ] 02-05-PLAN.md — Backlog module + storyPoints lock + scrum-role endpoint + register routes (BKLG-01..04, SPRT-05, ROLE-03, ROLE-05)
-- [ ] 02-06-PLAN.md — Client stores and API layer: useSprintStore + useBacklogStore + sprints.api.js + backlog.api.js (SPRT-01, SPRT-03, BKLG-01..03)
-- [ ] 02-07-PLAN.md — SprintPage repurpose + SprintHeader with non-optimistic lifecycle controls (SPRT-01..03, ROLE-02)
-- [ ] 02-08-PLAN.md — BacklogPage + ProjectSettingsPage + TaskDetail storyPoints + App.jsx + Sidebar (BKLG-01..04, ROLE-01, ROLE-03, ROLE-04, SPRT-05)
+- [x] 02-01-PLAN.md — Wave 0 test stubs + permissions guards + emitToProject + dual enum update (ROLE-01..05)
+- [x] 02-02-PLAN.md — ScrumRole migration: enum + scrumRole column + data seed (ROLE-01)
+- [x] 02-03-PLAN.md — Sprint migration: Sprint model + Task extensions + partial unique index (SPRT-01, SPRT-02, SPRT-04, SPRT-05)
+- [x] 02-04-PLAN.md — Sprints server module: routes + controller + service + app.js (SPRT-01..04, ROLE-02, ROLE-05)
+- [x] 02-05-PLAN.md — Backlog module + storyPoints lock + scrum-role endpoint + register routes (BKLG-01..04, SPRT-05, ROLE-03, ROLE-05)
+- [x] 02-06-PLAN.md — Client stores and API layer: useSprintStore + useBacklogStore + sprints.api.js + backlog.api.js (SPRT-01, SPRT-03, BKLG-01..03)
+- [x] 02-07-PLAN.md — SprintPage repurpose + SprintHeader with non-optimistic lifecycle controls (SPRT-01..03, ROLE-02)
+- [x] 02-08-PLAN.md — BacklogPage + ProjectSettingsPage + TaskDetail storyPoints + App.jsx + Sidebar (BKLG-01..04, ROLE-01, ROLE-03, ROLE-04, SPRT-05)
 
 **UI hint**: yes
 
@@ -277,7 +277,7 @@ Cost data (hourly rates and computed cost totals) is visible only to SCRUM_MASTE
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 7/7 | Complete | 2026-04-18 |
-| 2. Sprint Core | 0/8 | In Progress | - |
+| 2. Sprint Core | 8/8 | Complete | 2026-04-18 |
 | 3. Quality Gates | 0/? | Not started | - |
 | 4. Estimation & Cost | 0/? | Not started | - |
 | 5. Productivity Analytics | 0/? | Not started | - |
@@ -297,20 +297,20 @@ Cost data (hourly rates and computed cost totals) is visible only to SCRUM_MASTE
 | TENT-03 | Phase 1 | Pending |
 | TENT-04 | Phase 1 | Pending |
 | TENT-05 | Phase 1 | Pending |
-| ROLE-01 | Phase 2 | Pending |
-| ROLE-02 | Phase 2 | Pending |
-| ROLE-03 | Phase 2 | Pending |
-| ROLE-04 | Phase 2 | Pending |
-| ROLE-05 | Phase 2 | Pending |
-| SPRT-01 | Phase 2 | Pending |
-| SPRT-02 | Phase 2 | Pending |
-| SPRT-03 | Phase 2 | Pending |
-| SPRT-04 | Phase 2 | Pending |
-| SPRT-05 | Phase 2 | Pending |
-| BKLG-01 | Phase 2 | Pending |
-| BKLG-02 | Phase 2 | Pending |
-| BKLG-03 | Phase 2 | Pending |
-| BKLG-04 | Phase 2 | Pending |
+| ROLE-01 | Phase 2 | Complete |
+| ROLE-02 | Phase 2 | Complete |
+| ROLE-03 | Phase 2 | Complete |
+| ROLE-04 | Phase 2 | Complete |
+| ROLE-05 | Phase 2 | Complete |
+| SPRT-01 | Phase 2 | Complete |
+| SPRT-02 | Phase 2 | Complete |
+| SPRT-03 | Phase 2 | Complete |
+| SPRT-04 | Phase 2 | Complete |
+| SPRT-05 | Phase 2 | Complete |
+| BKLG-01 | Phase 2 | Complete |
+| BKLG-02 | Phase 2 | Complete |
+| BKLG-03 | Phase 2 | Complete |
+| BKLG-04 | Phase 2 | Complete |
 | QUAL-01 | Phase 3 | Pending |
 | QUAL-02 | Phase 3 | Pending |
 | QUAL-03 | Phase 3 | Pending |

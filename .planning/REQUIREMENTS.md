@@ -15,26 +15,26 @@
 
 ### Scrum Roles
 
-- [ ] **ROLE-01**: Project members have Scrum roles: SCRUM_MASTER, PRODUCT_OWNER, DEVELOPER
-- [ ] **ROLE-02**: Scrum Master can manage sprints and see all productivity metrics
-- [ ] **ROLE-03**: Product Owner can manage backlog priority and approve Acceptance Criteria
-- [ ] **ROLE-04**: Developer can work tasks, log time, and submit tasks for AC review
-- [ ] **ROLE-05**: Role-based permissions enforced server-side for all Scrum actions
+- [x] **ROLE-01**: Project members have Scrum roles: SCRUM_MASTER, PRODUCT_OWNER, DEVELOPER
+- [x] **ROLE-02**: Scrum Master can manage sprints and see all productivity metrics
+- [x] **ROLE-03**: Product Owner can manage backlog priority and approve Acceptance Criteria
+- [x] **ROLE-04**: Developer can work tasks, log time, and submit tasks for AC review
+- [x] **ROLE-05**: Role-based permissions enforced server-side for all Scrum actions
 
 ### Sprint Lifecycle
 
-- [ ] **SPRT-01**: Scrum Master can create a sprint with name, goal, start date, and end date
-- [ ] **SPRT-02**: Sprint follows PLANNING → ACTIVE → COMPLETED state machine; only one ACTIVE sprint allowed per project at a time
-- [ ] **SPRT-03**: Scrum Master can start a sprint (PLANNING → ACTIVE) and complete it (ACTIVE → COMPLETED)
-- [ ] **SPRT-04**: On sprint completion, unfinished tasks are automatically returned to backlog
-- [ ] **SPRT-05**: Tasks have a story points field used for capacity planning and velocity calculation
+- [x] **SPRT-01**: Scrum Master can create a sprint with name, goal, start date, and end date
+- [x] **SPRT-02**: Sprint follows PLANNING → ACTIVE → COMPLETED state machine; only one ACTIVE sprint allowed per project at a time
+- [x] **SPRT-03**: Scrum Master can start a sprint (PLANNING → ACTIVE) and complete it (ACTIVE → COMPLETED)
+- [x] **SPRT-04**: On sprint completion, unfinished tasks are automatically returned to backlog
+- [x] **SPRT-05**: Tasks have a story points field used for capacity planning and velocity calculation
 
 ### Backlog
 
-- [ ] **BKLG-01**: Product Owner can view and manage the ordered product backlog
-- [ ] **BKLG-02**: Product Owner can drag tasks to reprioritize backlog order
-- [ ] **BKLG-03**: Product Owner can move tasks from backlog into an active or planned sprint
-- [ ] **BKLG-04**: Tasks not in any sprint appear in the backlog
+- [x] **BKLG-01**: Product Owner can view and manage the ordered product backlog
+- [x] **BKLG-02**: Product Owner can drag tasks to reprioritize backlog order
+- [x] **BKLG-03**: Product Owner can move tasks from backlog into an active or planned sprint
+- [x] **BKLG-04**: Tasks not in any sprint appear in the backlog
 
 ### Quality Gates
 
@@ -131,20 +131,20 @@
 | TENT-03 | Phase 1 | Complete |
 | TENT-04 | Phase 1 | Complete |
 | TENT-05 | Phase 1 | Complete |
-| ROLE-01 | Phase 2 | Pending |
-| ROLE-02 | Phase 2 | Pending |
-| ROLE-03 | Phase 2 | Pending |
-| ROLE-04 | Phase 2 | Pending |
-| ROLE-05 | Phase 2 | Pending |
-| SPRT-01 | Phase 2 | Pending |
-| SPRT-02 | Phase 2 | Pending |
-| SPRT-03 | Phase 2 | Pending |
-| SPRT-04 | Phase 2 | Pending |
-| SPRT-05 | Phase 2 | Pending |
-| BKLG-01 | Phase 2 | Pending |
-| BKLG-02 | Phase 2 | Pending |
-| BKLG-03 | Phase 2 | Pending |
-| BKLG-04 | Phase 2 | Pending |
+| ROLE-01 | Phase 2 | Complete |
+| ROLE-02 | Phase 2 | Complete |
+| ROLE-03 | Phase 2 | Complete |
+| ROLE-04 | Phase 2 | Complete |
+| ROLE-05 | Phase 2 | Complete |
+| SPRT-01 | Phase 2 | Complete |
+| SPRT-02 | Phase 2 | Complete |
+| SPRT-03 | Phase 2 | Complete |
+| SPRT-04 | Phase 2 | Complete |
+| SPRT-05 | Phase 2 | Complete |
+| BKLG-01 | Phase 2 | Complete |
+| BKLG-02 | Phase 2 | Complete |
+| BKLG-03 | Phase 2 | Complete |
+| BKLG-04 | Phase 2 | Complete |
 | QUAL-01 | Phase 3 | Pending |
 | QUAL-02 | Phase 3 | Pending |
 | QUAL-03 | Phase 3 | Pending |
