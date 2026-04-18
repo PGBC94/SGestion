@@ -12,7 +12,7 @@
 | Current Phase | 3 |
 | Active Phase | Phase 3: Quality Gates |
 | Current Plan | — (not yet planned) |
-| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 complete (human-approved 2026-04-18). Phase 3 not yet planned. |
+| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 complete (human-approved 2026-04-18). Phase 3 context gathered 2026-04-18 — ready to plan. |
 | Phases Complete | 2 of 5 |
 
 ```
@@ -150,14 +150,15 @@ None currently.
 
 ## Session Continuity
 
-**Next action:** `/gsd-plan-phase 3` — Quality Gates (AC + DoD + DONE gate enforcement).
+**Next action:** `/gsd-plan-phase 3` — Phase 3 context gathered, ready to plan.
 
 **Context to restore if session interrupted:**
 - Phase 1 fully complete and human-verified (2026-04-18)
 - Phase 2 fully complete and human-approved (2026-04-18) — Scrum roles, sprint lifecycle, backlog, story points
-- Phase 3 not yet planned — run `/gsd-plan-phase 3` to begin
-- Key constraint for Phase 3: `assertDodAcClear()` must be called on ALL 3 DONE code paths (updateStatus, updateTask, reorderTasks)
-- Key constraint for Phase 3: DoD snapshot inside startSprint transaction (PLANNING → ACTIVE), not at task creation
+- Phase 3 context gathered (2026-04-18) — run `/gsd-plan-phase 3` to plan
+- Key constraint: `assertDodAcClear()` on ALL 3 DONE code paths (updateStatus, updateTask, reorderTasks)
+- Key constraint: DoD snapshot inside startSprint transaction, not at task creation
+- Phase 3 UX decisions: AC → "Criterios" tab, DoD → "DoD" tab + blocking modal, DoD template in Project Settings, review submit/approve/reject all in Criterios tab
 
 ---
 
