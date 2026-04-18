@@ -1,6 +1,6 @@
 # SGestion — Project State
 
-**Last updated:** 2026-04-17
+**Last updated:** 2026-04-18
 **Milestone:** v1 Beta
 
 ---
@@ -11,12 +11,12 @@
 |-------|-------|
 | Current Phase | 1 |
 | Active Phase | Phase 1: Foundation |
-| Current Plan | 01-06 COMPLETE — all 6 Phase 1 plans done, awaiting /gsd-verify-phase |
-| Overall Status | Phase 1 Wave 2 complete — all 6 plans executed, verification required before Phase 2 |
+| Current Plan | 01-07 complete — all 3 BLOCKER fixes (CR-01, CR-02, CR-03) applied and tested |
+| Overall Status | Phase 1 all 7 plans complete — ready for final phase verification |
 | Phases Complete | 0 of 5 |
 
 ```
-Progress: [##        ] 15%
+Progress: [####      ] 20%
 Phase 1 [##########] Phase 2 [..........] Phase 3 [..........] Phase 4 [..........] Phase 5 [..........]
 ```
 
@@ -150,10 +150,12 @@ None currently.
 **Next action:** Run `/gsd-verify-phase` to verify Phase 1 completion before starting Phase 2.
 
 **Context to restore if session interrupted:**
-- Plans are in `.planning/phases/01-foundation/` — 6 plans (01-01 through 01-06), 2 waves
+- Plans are in `.planning/phases/01-foundation/` — 7 plans (01-01 through 01-07), 3 waves
 - Wave 1 (parallel): 01-01 permissions consolidation, 01-02 indexes + enums, 01-03 refresh token rotation
 - Wave 2 (depends on Wave 1): 01-04 Company/Team schema migration, 01-05 server modules, 01-06 client layer + tests
-- Hard gate: grep -r "function getMember" server/src/modules/ must return empty before Wave 2 begins
+- Wave 3 (depends on Wave 2): 01-07 gap closure — CR-01, CR-02, CR-03 BLOCKER fixes + real test assertions
+- All 7 plans complete — ready for phase verification
+- Hard gate: grep -r "function getMember" server/src/modules/ must return empty before Phase 2
 - Do not start Phase 2 until INFR-01 grep gate passes
 
 ---

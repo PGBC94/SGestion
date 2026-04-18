@@ -113,7 +113,7 @@
 
 - [ ] **INFR-01**: `getMember`/`requireMember` helpers consolidated into `server/src/lib/permissions.js`; all 6 existing service files updated — **hard gate for all other phases**
 - [ ] **INFR-02**: Database indexes added: `@@index([projectId, status])` on Task, `@@index([sprintId, assigneeId, status])` on Task, `@@index([taskId])` on TimeLog, `@@index([userId])` on ProjectMember
-- [ ] **INFR-03**: VIEWER project role enforced (currently defined but no permission checks)
+- [x] **INFR-03**: VIEWER project role enforced (currently defined but no permission checks)
 - [ ] **INFR-04**: Refresh token rotated on use (current security gap)
 
 ---
@@ -124,13 +124,13 @@
 |-------------|-------|--------|
 | INFR-01 | Phase 1 | Pending |
 | INFR-02 | Phase 1 | Pending |
-| INFR-03 | Phase 1 | Pending |
+| INFR-03 | Phase 1 | Complete |
 | INFR-04 | Phase 1 | Pending |
 | TENT-01 | Phase 1 | Pending |
 | TENT-02 | Phase 1 | Pending |
 | TENT-03 | Phase 1 | Pending |
-| TENT-04 | Phase 1 | Pending |
-| TENT-05 | Phase 1 | Pending |
+| TENT-04 | Phase 1 | Complete |
+| TENT-05 | Phase 1 | Complete |
 | ROLE-01 | Phase 2 | Pending |
 | ROLE-02 | Phase 2 | Pending |
 | ROLE-03 | Phase 2 | Pending |
