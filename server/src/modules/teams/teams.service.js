@@ -82,6 +82,18 @@ export async function assignToProject(teamId, callerId, projectId) {
   const caller = await getCompanyMember(team.companyId, callerId)
   requireCompanyAdmin(caller)
 
+  const project = await prisma.project.findUnique({ where: { id: projectId } })
+  if (!project) {
+    const err = new Error('Proyecto no encontrado.')
+    err.status = 404
+    throw err
+  }
+  if (project.companyId !== team.companyId) {
+    const err = new Error('El proyecto no pertenece a esta empresa.')
+    err.status = 403
+    throw err
+  }
+
   return prisma.$transaction(async (tx) => {
     // Create team-project association
     await tx.teamProject.create({ data: { teamId, projectId } })
