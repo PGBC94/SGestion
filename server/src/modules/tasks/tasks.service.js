@@ -90,6 +90,7 @@ export async function getTask(taskId, userId) {
         orderBy: { startedAt: 'desc' },
       },
       labels: { include: { label: true } },
+      sprint: { select: { id: true, status: true } },
     },
   })
 
