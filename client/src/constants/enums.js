@@ -46,13 +46,6 @@ export const CompanyRole = {
   MEMBER: 'MEMBER',
 }
 
-export const ScrumRole = {
-  SCRUM_MASTER: 'SCRUM_MASTER',
-  PRODUCT_OWNER: 'PRODUCT_OWNER',
-  DEVELOPER: 'DEVELOPER',
-  VIEWER: 'VIEWER',
-}
-
 export const KANBAN_COLUMNS = [
   { key: TaskStatus.BACKLOG, label: 'Backlog' },
   { key: TaskStatus.TODO, label: 'Por hacer' },
