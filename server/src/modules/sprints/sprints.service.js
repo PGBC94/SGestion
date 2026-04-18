@@ -100,7 +100,9 @@ export async function startSprint(sprintId, userId) {
     throw err
   }
 
-  // Service-layer friendly check (partial index is the atomic backstop)
+  // Best-effort pre-check; the partial unique index (SPRT-02) is the atomic backstop.
+  // If two concurrent requests race past this check, the DB will reject the second with P2002.
+  // Do NOT remove the P2002 catch below — it is the real guard, not this findFirst.
   const existingActive = await prisma.sprint.findFirst({
     where: { projectId: sprint.projectId, status: 'ACTIVE' },
   })
