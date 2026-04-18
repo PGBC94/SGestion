@@ -148,7 +148,7 @@ export async function completeSprint(sprintId, userId) {
   const result = await prisma.$transaction(async (tx) => {
     const completed = await tx.sprint.update({
       where: { id: sprintId },
-      data: { status: 'COMPLETED', completedAt: new Date() },
+      data: { status: 'COMPLETED' },
     })
     await tx.task.updateMany({
       where: { sprintId, status: { not: 'DONE' } },
