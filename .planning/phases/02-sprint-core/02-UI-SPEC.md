@@ -64,9 +64,9 @@ Derived from existing component usage across `BoardPage.jsx`, `KanbanColumn.jsx`
 | Body | 14px (`text-sm`) | 400 (regular) | 1.5 | Task titles in cards, drawer field values, sidebar nav links |
 | Label | 12px (`text-xs`) | 400 (regular) | 1.4 | Field labels in drawer (`text-gray-500`), column task count badge, type/priority badges |
 | Heading | 20px (`text-xl`) | 700 (bold) | 1.2 | Page section heading (`BoardPage` project name), sprint name in SprintHeader |
-| Display | 16px (`text-base`) | 600 (semibold) | 1.25 | Column header labels (`text-sm font-semibold` — treated as display within column), sprint goal line |
+| Display | 16px (`text-base`) | 700 (bold) | 1.25 | Column header labels, sprint goal line |
 
-Note: The codebase uses `text-sm font-semibold` for column headers and `text-sm font-medium` for tabs — both are 14px semibold/medium weight. The four declared roles cover all Phase 2 surfaces.
+Exactly 2 weights are in use: 400 (regular) and 700 (bold). No other weights are permitted in Phase 2.
 
 ---
 
@@ -187,7 +187,7 @@ BacklogTaskRow layout (horizontal, not card — distinct from KanbanCard):
   {/* Priority dot */}
   <div className={`w-2 h-2 rounded-full flex-shrink-0 ${PRIORITY_COLORS[task.priority]}`} />
   {/* Type badge */}
-  <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${TASK_TYPE_COLORS[task.type]}`}>
+  <span className={`text-xs px-1.5 py-0.5 rounded font-normal ${TASK_TYPE_COLORS[task.type]}`}>
     {TASK_TYPE_LABELS[task.type]}
   </span>
   {/* Title — truncated */}
@@ -230,7 +230,7 @@ MembersTab row per member:
                 rounded-lg mb-1">
   <Avatar user={member} />
   <div className="flex-1">
-    <p className="text-sm text-white font-medium">{member.name}</p>
+    <p className="text-sm text-white font-bold">{member.name}</p>
     <p className="text-xs text-gray-500">{member.email}</p>
   </div>
   <ScrumRoleBadge role={member.scrumRole} />
@@ -282,7 +282,7 @@ Recommended: modal overlay (`fixed inset-0 bg-black/60 flex items-center justify
 
 ```
 <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 w-[480px]">
-  <h3 className="text-lg font-semibold text-white mb-4">Crear Sprint</h3>
+  <h3 className="text-lg font-bold text-white mb-4">Crear Sprint</h3>
   <div className="space-y-3">
     <LabeledField label="Nombre" required />           {/* text input */}
     <LabeledField label="Objetivo" multiline />         {/* textarea, 3 rows */}
@@ -292,7 +292,7 @@ Recommended: modal overlay (`fixed inset-0 bg-black/60 flex items-center justify
     </div>
   </div>
   <div className="flex justify-end gap-2 mt-6">
-    <button [Cancelar] className="text-sm text-gray-400 hover:text-white px-3 py-1.5" />
+    <button [Descartar sprint] className="text-sm text-gray-400 hover:text-white px-3 py-1.5" />
     <button [Crear Sprint] className="text-sm bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-1.5 rounded-lg" />
   </div>
   {serverError && <p className="text-xs text-red-400 mt-2">{serverError}</p>}
@@ -337,6 +337,9 @@ Language: Spanish (consistent with existing codebase — all UI text is Spanish)
 | Primary CTA — complete sprint | "Completar Sprint" |
 | Primary CTA — add task to sprint | "Agregar al sprint" |
 | Primary CTA — add task to active sprint | "Agregar al sprint activo" |
+| Sprint create modal dismiss | "Descartar sprint" |
+| Task detail drawer dismiss (unsaved changes) | "Descartar cambios" |
+| Role assignment dismiss | "Descartar cambios" |
 | SprintPage empty heading — SM | "No hay sprint activo" |
 | SprintPage empty body — SM | "Crea un sprint para comenzar a planificar las tareas del equipo." |
 | SprintPage empty heading — non-SM | "Sin sprint activo" |
@@ -423,7 +426,7 @@ No new frontend packages in Phase 2 (locked decision from CONTEXT.md and STATE.m
 
 - All interactive buttons must have explicit `aria-label` when icon-only or state-dependent (e.g. `aria-label="Iniciar Sprint"`)
 - Drag handles in BacklogPage must have `aria-roledescription="sortable"` and keyboard support via `KeyboardSensor` (already configured in `KanbanBoard.jsx` — reuse pattern)
-- Sprint status badges and Scrum role badges must use sufficient contrast: text on tinted backgrounds (e.g. `indigo-400` on `indigo-500/10`) meets AA at 14px+ with semibold weight
+- Sprint status badges and Scrum role badges must use sufficient contrast: text on tinted backgrounds (e.g. `indigo-400` on `indigo-500/10`) meets AA at 14px+ with bold weight
 - Locked story points input: `aria-disabled="true"` and `title="Bloqueado durante sprint activo"`
 - Inline sprint errors must not rely on color alone — precede error text with a descriptor word ("Error:", "No se pudo...")
 
