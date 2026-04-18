@@ -9,14 +9,14 @@
 
 | Field | Value |
 |-------|-------|
-| Current Phase | 1 |
-| Active Phase | Phase 1: Foundation |
-| Current Plan | 01-07 complete — all 3 BLOCKER fixes (CR-01, CR-02, CR-03) applied and tested |
-| Overall Status | Phase 1 all 7 plans complete — ready for final phase verification |
-| Phases Complete | 0 of 5 |
+| Current Phase | 2 |
+| Active Phase | Phase 2: Sprint Core |
+| Current Plan | None — Phase 2 not yet planned |
+| Overall Status | Phase 1 complete (human-verified 2026-04-18). Ready to plan Phase 2. |
+| Phases Complete | 1 of 5 |
 
 ```
-Progress: [####      ] 20%
+Progress: [##########..........] 20%
 Phase 1 [##########] Phase 2 [..........] Phase 3 [..........] Phase 4 [..........] Phase 5 [..........]
 ```
 
@@ -24,7 +24,9 @@ Phase 1 [##########] Phase 2 [..........] Phase 3 [..........] Phase 4 [........
 
 ## Completed Phases
 
-None.
+| Phase | Completed | Notes |
+|-------|-----------|-------|
+| Phase 1: Foundation | 2026-04-18 | 7/7 plans, human-verified — permissions.js, company/team hierarchy, auth fixes |
 
 ---
 
@@ -147,16 +149,14 @@ None currently.
 
 ## Session Continuity
 
-**Next action:** Run `/gsd-verify-phase` to verify Phase 1 completion before starting Phase 2.
+**Next action:** `/gsd-discuss-phase 2` or `/gsd-plan-phase 2` to begin Phase 2: Sprint Core.
 
 **Context to restore if session interrupted:**
-- Plans are in `.planning/phases/01-foundation/` — 7 plans (01-01 through 01-07), 3 waves
-- Wave 1 (parallel): 01-01 permissions consolidation, 01-02 indexes + enums, 01-03 refresh token rotation
-- Wave 2 (depends on Wave 1): 01-04 Company/Team schema migration, 01-05 server modules, 01-06 client layer + tests
-- Wave 3 (depends on Wave 2): 01-07 gap closure — CR-01, CR-02, CR-03 BLOCKER fixes + real test assertions
-- All 7 plans complete — ready for phase verification
-- Hard gate: grep -r "function getMember" server/src/modules/ must return empty before Phase 2
-- Do not start Phase 2 until INFR-01 grep gate passes
+- Phase 1 fully complete and human-verified (2026-04-18)
+- INFR-01 hard gate cleared — grep for getMember/requireMember in modules returns empty
+- Phase 2 not yet planned — start with discuss or plan-phase
+- Key Phase 2 constraint: Sprint partial unique index MUST be in the Sprint migration (SPRT-02)
+- Key Phase 2 constraint: Use separate nullable `scrumRole` column, not ALTER TYPE extension
 
 ---
 
