@@ -1,4 +1,15 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+vi.mock('../src/lib/prisma.js', () => ({
+  prisma: {
+    companyMember: { findUnique: vi.fn(), delete: vi.fn() },
+    company: { create: vi.fn() },
+    user: { findUnique: vi.fn() },
+  },
+}))
+
+import { prisma } from '../src/lib/prisma.js'
+import { removeMember } from '../src/modules/companies/companies.service.js'
 
 describe('TENT-01: company creation', () => {
   it('TODO: createCompany creates company and OWNER membership in transaction', async () => {
@@ -27,5 +38,24 @@ describe('TENT-02: company member invite', () => {
 
   it('TODO: inviteMember returns 409 if user already a member', async () => {
     expect(true).toBe(true)
+  })
+})
+
+describe('CR-02: removeMember OWNER protection', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('removeMember returns 400 when target is company OWNER', async () => {
+    prisma.companyMember.findUnique
+      .mockResolvedValueOnce({ userId: 'admin-1', companyId: 'c-1', role: 'ADMIN' })  // caller
+      .mockResolvedValueOnce({ userId: 'owner-1', companyId: 'c-1', role: 'OWNER' }) // target
+    await expect(removeMember('c-1', 'admin-1', 'owner-1')).rejects.toMatchObject({ status: 400 })
+  })
+
+  it('removeMember succeeds when target is a regular MEMBER', async () => {
+    prisma.companyMember.findUnique
+      .mockResolvedValueOnce({ userId: 'admin-1', companyId: 'c-1', role: 'ADMIN' })
+      .mockResolvedValueOnce({ userId: 'member-1', companyId: 'c-1', role: 'MEMBER' })
+    prisma.companyMember.delete.mockResolvedValue({})
+    await expect(removeMember('c-1', 'admin-1', 'member-1')).resolves.not.toThrow()
   })
 })
