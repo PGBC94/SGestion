@@ -78,13 +78,28 @@ export function requireCompanyAdmin(member) {
   }
 }
 
-// ─── Scrum role guards (Phase 2 stubs — bodies implemented in Phase 2) ────────
-// Exported now so Phase 2 can fill bodies without changing import statements in callers.
+// ─── Scrum role guards ────────────────────────────────────────────────────────
 
 export function requireScrumMasterOrAbove(member) {
-  throw new Error('requireScrumMasterOrAbove: not yet implemented (Phase 2)')
+  if (!member || (member.scrumRole !== 'SCRUM_MASTER' && member.scrumRole !== 'PRODUCT_OWNER')) {
+    const err = new Error('Se requiere rol de Scrum Master o Product Owner.')
+    err.status = 403
+    throw err
+  }
 }
 
 export function requireProductOwner(member) {
-  throw new Error('requireProductOwner: not yet implemented (Phase 2)')
+  if (!member || member.scrumRole !== 'PRODUCT_OWNER') {
+    const err = new Error('Se requiere rol de Product Owner.')
+    err.status = 403
+    throw err
+  }
+}
+
+export function requireScrumMaster(member) {
+  if (!member || member.scrumRole !== 'SCRUM_MASTER') {
+    const err = new Error('Se requiere rol de Scrum Master.')
+    err.status = 403
+    throw err
+  }
 }
