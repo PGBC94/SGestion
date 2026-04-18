@@ -63,6 +63,12 @@ enum ScrumRole {
   VIEWER
 }
 
+enum SprintStatus {
+  PLANNING
+  ACTIVE
+  COMPLETED
+}
+
 enum CompanyRole {
   OWNER
   ADMIN
@@ -121,8 +127,26 @@ model Project {
   labels  Label[]
   notifications Notification[]
   chatMessages  ChatMessage[]
+  sprints Sprint[]
 
   @@index([companyId])
+}
+
+model Sprint {
+  id        String       @id @default(cuid())
+  projectId String
+  name      String
+  goal      String?
+  startDate DateTime?
+  endDate   DateTime?
+  status    SprintStatus @default(PLANNING)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks   Task[]
+
+  @@index([projectId, status])
 }
 
 model ProjectMember {
@@ -153,6 +177,10 @@ model Task {
   order          Int        @default(0)
   estimatedHours Float?
   dueDate        DateTime?
+  sprintId       String?
+  storyPoints    Int?
+  committedAt    DateTime?
+  completedAt    DateTime?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
@@ -165,8 +193,10 @@ model Task {
   labels    TaskLabel[]
   comments      Comment[]
   notifications Notification[]
+  sprint    Sprint?         @relation(fields: [sprintId], references: [id], onDelete: SetNull)
 
   @@index([projectId, status])
+  @@index([projectId, sprintId])
 }
 
 model ChecklistItem {
