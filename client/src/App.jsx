@@ -6,7 +6,9 @@ import AppLayout from './components/layout/AppLayout.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ProjectsPage from './pages/ProjectsPage.jsx'
-import BoardPage from './pages/BoardPage.jsx'
+import SprintPage from './pages/SprintPage.jsx'
+import BacklogPage from './pages/BacklogPage.jsx'
+import ProjectSettingsPage from './pages/ProjectSettingsPage.jsx'
 import BugsPage from './pages/BugsPage.jsx'
 import TimePage from './pages/TimePage.jsx'
 
@@ -27,7 +29,9 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<Navigate to="/projects" replace />} />
             <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/projects/:id/board" element={<BoardPage />} />
+            <Route path="/projects/:id/board" element={<SprintPage />} />
+            <Route path="/projects/:id/backlog" element={<BacklogPage />} />
+            <Route path="/projects/:id/settings" element={<ProjectSettingsPage />} />
             <Route path="/projects/:id/bugs" element={<BugsPage />} />
             <Route path="/projects/:id/time" element={<TimePage />} />
           </Route>

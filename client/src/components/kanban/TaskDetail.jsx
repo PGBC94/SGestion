@@ -98,6 +98,12 @@ export default function TaskDetail() {
     await refreshFullTask()
   }
 
+  const isSprintActive = fullTask?.sprint?.status === 'ACTIVE'
+
+  const handleFieldChange = async (field, value) => {
+    await handleUpdate({ [field]: value })
+  }
+
   const handleDelete = async () => {
     if (!window.confirm('¿Eliminar esta tarea? Esta acción no se puede deshacer.')) return
     await deleteTask(fullTask.id)
@@ -222,6 +228,29 @@ export default function TaskDetail() {
                     }
                     className="w-full bg-gray-800 border border-gray-700 rounded px-2 py-1.5 text-sm text-white focus:outline-none"
                   />
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 mb-1">Puntos de historia</p>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={fullTask.storyPoints ?? ''}
+                    disabled={isSprintActive}
+                    aria-disabled={isSprintActive}
+                    title={isSprintActive ? 'Bloqueado durante sprint activo' : undefined}
+                    onChange={(e) =>
+                      handleFieldChange('storyPoints', e.target.value === '' ? null : Number(e.target.value))
+                    }
+                    className={`w-full bg-gray-800 border rounded px-2 py-1.5 text-sm text-white focus:outline-none ${
+                      isSprintActive
+                        ? 'border-gray-800 text-gray-600 cursor-not-allowed'
+                        : 'border-gray-700 focus:border-indigo-500'
+                    }`}
+                  />
+                  {isSprintActive && (
+                    <p className="text-xs text-gray-600 mt-0.5">Bloqueado durante sprint activo</p>
+                  )}
                 </div>
               </div>
 

@@ -1,0 +1,101 @@
+import { useParams } from 'react-router-dom'
+import { useState } from 'react'
+import useProjectStore from '../stores/useProjectStore.js'
+import useAuthStore from '../stores/useAuthStore.js'
+import { ScrumRole, SCRUM_ROLE_LABELS, ProjectRole } from '../constants/enums.js'
+import * as sprintsApi from '../api/sprints.api.js'
+
+const ROLE_BADGE = {
+  [ScrumRole.SCRUM_MASTER]: 'text-indigo-400 bg-indigo-500/10',
+  [ScrumRole.PRODUCT_OWNER]: 'text-purple-400 bg-purple-500/10',
+  [ScrumRole.DEVELOPER]: 'text-blue-400 bg-blue-500/10',
+  [ScrumRole.VIEWER]: 'text-gray-400 bg-gray-800',
+}
+
+export default function ProjectSettingsPage() {
+  const { id: projectId } = useParams()
+  const currentProject = useProjectStore((s) => s.currentProject)
+  const user = useAuthStore((s) => s.user)
+  const [errors, setErrors] = useState({})
+
+  const currentMember = currentProject?.members?.find((m) => m.userId === user?.id)
+  const canEditRoles =
+    currentMember?.role === ProjectRole.OWNER || currentMember?.role === ProjectRole.ADMIN
+
+  const handleRoleChange = async (memberId, scrumRole) => {
+    try {
+      await sprintsApi.updateScrumRole(projectId, memberId, scrumRole)
+      setErrors((e) => ({ ...e, [memberId]: null }))
+    } catch (err) {
+      setErrors((e) => ({
+        ...e,
+        [memberId]: err.response?.data?.error ?? 'Error al actualizar rol.',
+      }))
+    }
+  }
+
+  const members = currentProject?.members ?? []
+
+  return (
+    <div className="h-full flex flex-col p-6">
+      <div className="mb-6">
+        <h2 className="text-xl font-bold text-white">Configuración del proyecto</h2>
+      </div>
+
+      {/* Members section — only tab in Phase 2 */}
+      <div>
+        <h3 className="text-base font-bold text-white mb-3">Miembros del proyecto</h3>
+        <div className="space-y-1">
+          {members.map((member) => (
+            <div
+              key={member.id}
+              className="flex items-center gap-3 px-3 py-2.5 bg-gray-900 border border-gray-800 rounded-lg"
+            >
+              {/* Avatar */}
+              <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-sm text-white flex-shrink-0">
+                {member.user?.name?.charAt(0)?.toUpperCase() ?? '?'}
+              </div>
+              {/* Name + email */}
+              <div className="flex-1">
+                <p className="text-sm text-white font-bold">{member.user?.name}</p>
+                <p className="text-xs text-gray-500">{member.user?.email}</p>
+              </div>
+              {/* ScrumRole badge */}
+              {member.scrumRole && (
+                <span
+                  className={`text-xs px-2 py-0.5 rounded-full ${ROLE_BADGE[member.scrumRole] ?? 'text-gray-400 bg-gray-800'}`}
+                >
+                  {SCRUM_ROLE_LABELS[member.scrumRole] ?? member.scrumRole}
+                </span>
+              )}
+              {/* Role dropdown — OWNER/ADMIN only */}
+              {canEditRoles && (
+                <select
+                  value={member.scrumRole ?? ''}
+                  onChange={(e) => handleRoleChange(member.userId, e.target.value)}
+                  className="bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-indigo-500"
+                >
+                  <option value="" disabled>
+                    Asignar rol
+                  </option>
+                  <option value="SCRUM_MASTER">Scrum Master</option>
+                  <option value="PRODUCT_OWNER">Product Owner</option>
+                  <option value="DEVELOPER">Developer</option>
+                  <option value="VIEWER">Viewer</option>
+                </select>
+              )}
+              {errors[member.userId] && (
+                <p className="text-xs text-red-400">{errors[member.userId]}</p>
+              )}
+            </div>
+          ))}
+        </div>
+        {members.length === 0 && (
+          <p className="text-gray-500 text-sm text-center py-8">
+            No hay miembros en este proyecto.
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
