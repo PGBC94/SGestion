@@ -133,6 +133,22 @@ export async function addMember(projectId, callerId, { email, role }) {
   }
 }
 
+export async function updateScrumRole(projectId, callerId, memberId, scrumRole) {
+  const project = await prisma.project.findUnique({ where: { id: projectId } })
+  requireProject(project)
+  await requireSameCompany(project, callerId)
+  const caller = await getProjectMember(projectId, callerId)
+  requireOwnerOrAdmin(caller)
+
+  return prisma.projectMember.update({
+    where: { projectId_userId: { projectId, userId: memberId } },
+    data: { scrumRole },
+    include: {
+      user: { select: { id: true, name: true, email: true, avatar: true } },
+    },
+  })
+}
+
 export async function removeMember(projectId, callerId, targetUserId) {
   const project = await prisma.project.findUnique({ where: { id: projectId } })
   requireProject(project)

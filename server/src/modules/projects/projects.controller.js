@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import * as projectsService from './projects.service.js'
+import { ScrumRole } from '../../lib/enums.js'
 
 const createProjectSchema = z.object({
   name: z.string().min(1, 'El nombre es requerido.').max(100, 'Máximo 100 caracteres.'),
@@ -90,6 +91,30 @@ export async function removeMember(req, res, next) {
   try {
     await projectsService.removeMember(req.params.id, req.user.sub, req.params.userId)
     res.status(204).send()
+  } catch (err) {
+    next(err)
+  }
+}
+
+const updateScrumRoleSchema = z.object({
+  scrumRole: z.enum([
+    ScrumRole.SCRUM_MASTER,
+    ScrumRole.PRODUCT_OWNER,
+    ScrumRole.DEVELOPER,
+    ScrumRole.VIEWER,
+  ]),
+})
+
+export async function updateScrumRole(req, res, next) {
+  try {
+    const { scrumRole } = validate(updateScrumRoleSchema, req.body)
+    const member = await projectsService.updateScrumRole(
+      req.params.id,
+      req.user.sub,
+      req.params.memberId,
+      scrumRole
+    )
+    res.json(member)
   } catch (err) {
     next(err)
   }
