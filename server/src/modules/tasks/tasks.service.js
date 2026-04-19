@@ -6,6 +6,7 @@ import {
   requireNotViewer,
   requireSameCompany,
 } from '../../lib/permissions.js'
+import { assertDodAcClear } from '../../lib/quality-gate.js'
 
 function requireTask(task) {
   if (!task) {
@@ -91,6 +92,11 @@ export async function getTask(taskId, userId) {
       },
       labels: { include: { label: true } },
       sprint: { select: { id: true, status: true } },
+      acceptanceCriteria: { orderBy: { order: 'asc' } },
+      dodCompletions: {
+        include: { dodItem: { select: { text: true, order: true } } },
+        orderBy: { dodItem: { order: 'asc' } },
+      },
     },
   })
 
@@ -128,6 +134,10 @@ export async function updateTask(taskId, userId, data) {
     }
   }
 
+  if (data.status === 'DONE') {
+    await assertDodAcClear(taskId)
+  }
+
   return prisma.task.update({
     where: { id: taskId },
     data,
@@ -163,6 +173,10 @@ export async function updateStatus(taskId, userId, status) {
   requireProjectMember(member)
   requireNotViewer(member)
 
+  if (status === 'DONE') {
+    await assertDodAcClear(taskId)
+  }
+
   return prisma.task.update({
     where: { id: taskId },
     data: { status },
@@ -192,17 +206,20 @@ export async function reorderTasks(userId, updates) {
     requireNotViewer(member)
   }
 
-  await prisma.$transaction(
-    updates.map((u) =>
-      prisma.task.update({
+  await prisma.$transaction(async (tx) => {
+    for (const u of updates) {
+      if (u.status === 'DONE') {
+        await assertDodAcClear(u.id, tx)
+      }
+      await tx.task.update({
         where: { id: u.id },
         data: {
           order: u.order,
           ...(u.status ? { status: u.status } : {}),
         },
       })
-    )
-  )
+    }
+  })
 
   // Return updated tasks grouped by project
   return prisma.task.findMany({
