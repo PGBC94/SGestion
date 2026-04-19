@@ -79,6 +79,13 @@ export default function TaskCard({ task }) {
         {task.title}
       </p>
 
+      {/* IN_REVIEW badge */}
+      {task.status === 'IN_REVIEW' && (
+        <span className="text-xs px-1.5 py-0.5 rounded text-purple-400 bg-purple-500/10 inline-block mb-2">
+          En revisión
+        </span>
+      )}
+
       {/* Labels */}
       {labels.length > 0 && (
         <div className="flex flex-wrap gap-1 mb-2">
