@@ -163,13 +163,13 @@ DoD items must be snapshotted from the project template to each task at the mome
 **Technical Tasks**:
 
 1. Prisma migration: add `AcceptanceCriteria` model (`taskId`, `description`, `passed`, `order`, `@@index([taskId])`). Add `DodTemplate` model (unique per project). Add `DodItem` model (belongs to template). Add `TaskDodCompletion` model (`taskId`, `dodItemId`, `completed`, `@@id([taskId, dodItemId])`). Add `firstReviewPassedAt DateTime?` field to Task (used for quality pass rate).
-2. Create `assertDodAcClear(taskId, tx)` function in `server/src/lib/permissions.js` (or `server/src/lib/quality-gate.js`): fetch task's AC items and `TaskDodCompletion` records; throw HTTP 422 if any `passed === false` on AC or any `completed === false` on DoD.
+2. Create `assertDodAcClear(taskId, tx)` function in `server/src/lib/quality-gate.js`: fetch task's AC items and `TaskDodCompletion` records; throw HTTP 422 if any `passed === false` on AC or any `completed === false` on DoD.
 3. Integrate `assertDodAcClear` into `tasks.service.updateStatus()`, `tasks.service.updateTask()` (when body includes `status`), and `tasks.service.reorderTasks()` (when destination column is DONE). All three must call the same utility — no inline logic.
-4. Create `server/src/modules/acceptance/` module: CRUD for AC items per task; `markPassed(acId, userId)` requires PO role; `submitForReview(taskId)` transitions task to IN_REVIEW (requires DEVELOPER role, task must be in active sprint); `rejectReview(taskId, reason)` returns to IN_PROGRESS.
+4. Create `server/src/modules/acceptance/` module: CRUD for AC items per task; `updateItem(acId, userId, data)` when data.passed requires PO role; `submitForReview(taskId)` transitions task to IN_REVIEW (requires DEVELOPER role, task must be in active sprint); `approveReview(taskId)` sets firstReviewPassedAt and returns to IN_PROGRESS (PO only); `rejectReview(taskId, reason)` returns to IN_PROGRESS with reason (PO only).
 5. Create `server/src/modules/dod/` module: template CRUD per project (SCRUM_MASTER only); snapshot DoD items to all sprint tasks inside the `startSprint` transaction (extend Phase 2 sprint service — the snapshot happens in the PLANNING → ACTIVE transaction, not at task creation).
-6. Record `firstReviewPassedAt = now()` on Task when all AC items are first marked passed — this is the quality gate integrity field used by Phase 5 analytics.
+6. Record `firstReviewPassedAt = now()` on Task when all AC items are first marked passed (inside `approveReview`) — this is the quality gate integrity field used by Phase 5 analytics.
 7. Create `client/src/components/task/AcceptanceCriteria.jsx`: AC list with per-item pass/fail toggle; PO-only controls; submit-for-review button for DEVELOPER role.
-8. Create `client/src/components/task/DefinitionOfDone.jsx`: modal checklist displayed before status-to-DONE UI action; does not use optimistic update — waits for server response, renders 422 message prominently on gate failure.
+8. Create `client/src/components/task/DefinitionOfDone.jsx`: DoD tab content with completion toggle per item. Create `client/src/components/task/DodModal.jsx`: blocking modal before DONE transition; does not use optimistic update — waits for server response, renders 422 message prominently on gate failure.
 9. Wire Socket.IO emits for AC state changes: `acceptance:updated` and `review:submitted` to `project:${projectId}` room via `emitToProject` wrapper.
 
 **Risks / Pitfalls**:
@@ -177,9 +177,18 @@ DoD items must be snapshotted from the project template to each task at the mome
 - **Pitfall 3 (Critical):** Quality gate bypass via `updateTask` or `reorderTasks` — the shared `assertDodAcClear` utility is the only safe design. Any per-function inline check will be missed somewhere. This is the product's core differentiator; a bypass makes analytics meaningless.
 - **Pitfall 9 (Moderate):** DoD template vs. instance confusion — snapshot DoD items into `TaskDodCompletion` at sprint start, not via a FK to the template. Template changes must not propagate to in-progress tasks.
 - **Pitfall 12 (Moderate):** DONE transition via drag-and-drop must not use optimistic update. The card must remain in its current column until the server confirms; display the 422 rejection reason in a toast or inline error.
-- **Pitfall 6 (Moderate):** PO role required for AC confirmation — Developers cannot approve their own AC. Enforce in `acceptance.service.markPassed` via `requireProductOwner(member)`.
+- **Pitfall 6 (Moderate):** PO role required for AC confirmation — Developers cannot approve their own AC. Enforce in `acceptance.service.updateItem` (when passed=true) and `acceptance.service.approveReview` via `requireProductOwner(member)`.
 
-**Plans**: TBD
+**Plans:** 7 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — Wave 0 test stubs: quality-gate.test.js + acceptance.test.js + dod.test.js (QUAL-01..06)
+- [ ] 03-02-PLAN.md — Schema migration: AcceptanceCriteria + DodTemplate + DodItem + TaskDodCompletion + Task/Project extensions + db push (QUAL-01..04)
+- [ ] 03-03-PLAN.md — quality-gate.js utility + assertDodAcClear in all 3 DONE code paths + getTask include extension (QUAL-04)
+- [ ] 03-04-PLAN.md — acceptance/ server module: AC CRUD + review workflow (submit/approve/reject) + register in app.js (QUAL-01, QUAL-05, QUAL-06)
+- [ ] 03-05-PLAN.md — dod/ server module: template CRUD + startSprint refactor with atomic DoD snapshot + register in app.js (QUAL-02, QUAL-03)
+- [ ] 03-06-PLAN.md — Client API files + AcceptanceCriteria.jsx + DefinitionOfDone.jsx + DodModal.jsx (QUAL-01, QUAL-04, QUAL-05, QUAL-06)
+- [ ] 03-07-PLAN.md — TaskDetail tab extension + KanbanBoard non-optimistic DONE + TaskCard IN_REVIEW badge + ProjectSettingsPage DoD tab + DodTemplateManager (QUAL-01, QUAL-02, QUAL-04, QUAL-05, QUAL-06)
 
 **UI hint**: yes
 
@@ -278,7 +287,7 @@ Cost data (hourly rates and computed cost totals) is visible only to SCRUM_MASTE
 |-------|----------------|--------|-----------|
 | 1. Foundation | 7/7 | Complete | 2026-04-18 |
 | 2. Sprint Core | 8/8 | Complete | 2026-04-18 |
-| 3. Quality Gates | 0/? | Not started | - |
+| 3. Quality Gates | 0/7 | In progress | - |
 | 4. Estimation & Cost | 0/? | Not started | - |
 | 5. Productivity Analytics | 0/? | Not started | - |
 
@@ -336,3 +345,4 @@ Cost data (hourly rates and computed cost totals) is visible only to SCRUM_MASTE
 *Roadmap created: 2026-04-17*
 *Phase 1 planned: 2026-04-17 — 6 plans across 2 waves*
 *Phase 2 planned: 2026-04-18 — 8 plans across 4 waves*
+*Phase 3 planned: 2026-04-18 — 7 plans across 5 waves*
