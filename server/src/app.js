@@ -16,6 +16,7 @@ import teamsRoutes from './modules/teams/teams.routes.js'
 import sprintsRoutes from './modules/sprints/sprints.routes.js'
 import backlogRoutes from './modules/backlog/backlog.routes.js'
 import acceptanceRoutes from './modules/acceptance/acceptance.routes.js'
+import dodRoutes from './modules/dod/dod.routes.js'
 
 const app = express()
 
@@ -72,6 +73,7 @@ app.use('/api', labelsRoutes)
 
 // ─── Phase 3 routes (Quality Gates) ──────────────────────────────────────────
 app.use('/api', acceptanceRoutes)
+app.use('/api', dodRoutes)
 
 // ─── Socket test (temp) ───────────────────────────────────────────────────────
 app.get('/api/socket-test', (_req, res) => {

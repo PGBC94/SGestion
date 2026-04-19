@@ -114,9 +114,37 @@ export async function startSprint(sprintId, userId) {
 
   let updated
   try {
-    updated = await prisma.sprint.update({
-      where: { id: sprintId },
-      data: { status: 'ACTIVE' },
+    updated = await prisma.$transaction(async (tx) => {
+      const activated = await tx.sprint.update({
+        where: { id: sprintId },
+        data: { status: 'ACTIVE' },
+      })
+
+      // QUAL-03: Snapshot DoD items to all sprint tasks at the moment of activation.
+      // Retroactive template changes will not affect already-snapshotted records.
+      const sprintTasks = await tx.task.findMany({
+        where: { sprintId },
+        select: { id: true },
+      })
+      const dodItems = await tx.dodItem.findMany({
+        where: { template: { projectId: sprint.projectId } },
+        select: { id: true },
+      })
+
+      if (sprintTasks.length > 0 && dodItems.length > 0) {
+        await tx.taskDodCompletion.createMany({
+          data: sprintTasks.flatMap((task) =>
+            dodItems.map((item) => ({
+              taskId: task.id,
+              dodItemId: item.id,
+              completed: false,
+            }))
+          ),
+          skipDuplicates: true,
+        })
+      }
+
+      return activated
     })
   } catch (e) {
     if (e.code === 'P2002') {
