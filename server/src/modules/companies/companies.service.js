@@ -17,6 +17,10 @@ export async function createCompany(userId, { name }) {
 }
 
 export async function getUserCompanies(userId) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { isSuperAdmin: true } })
+  if (user?.isSuperAdmin) {
+    return prisma.company.findMany({ orderBy: { createdAt: 'desc' } })
+  }
   const memberships = await prisma.companyMember.findMany({
     where: { userId },
     include: { company: true },

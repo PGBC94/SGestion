@@ -43,7 +43,7 @@ export async function register({ email, password, name, role }) {
     data: { email, password: hashed, name, ...(role && { role }) },
   })
 
-  const tokenPayload = { sub: user.id, role: user.role }
+  const tokenPayload = { sub: user.id, role: user.role, isSuperAdmin: user.isSuperAdmin }
   const accessToken = generateAccessToken(tokenPayload)
   const refreshToken = generateRefreshToken(tokenPayload)
 
@@ -73,7 +73,7 @@ export async function login({ email, password }) {
     throw err
   }
 
-  const tokenPayload = { sub: user.id, role: user.role }
+  const tokenPayload = { sub: user.id, role: user.role, isSuperAdmin: user.isSuperAdmin }
   const accessToken = generateAccessToken(tokenPayload)
   const refreshToken = generateRefreshToken(tokenPayload)
 

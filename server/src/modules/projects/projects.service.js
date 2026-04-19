@@ -39,6 +39,10 @@ export async function createProject(ownerId, data) {
 }
 
 export async function getUserProjects(userId) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { isSuperAdmin: true } })
+  if (user?.isSuperAdmin) {
+    return prisma.project.findMany({ orderBy: { createdAt: 'desc' } })
+  }
   return prisma.project.findMany({
     where: {
       members: { some: { userId } },
@@ -48,25 +52,30 @@ export async function getUserProjects(userId) {
 }
 
 export async function getProjectById(projectId, userId) {
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    include: {
-      members: {
-        include: {
-          user: { select: { id: true, name: true, email: true, avatar: true } },
+  const [project, user] = await Promise.all([
+    prisma.project.findUnique({
+      where: { id: projectId },
+      include: {
+        members: {
+          include: {
+            user: { select: { id: true, name: true, email: true, avatar: true } },
+          },
         },
       },
-    },
-  })
+    }),
+    prisma.user.findUnique({ where: { id: userId }, select: { isSuperAdmin: true } }),
+  ])
 
   requireProject(project)
-  await requireSameCompany(project, userId)
 
-  const isMember = project.members.some((m) => m.userId === userId)
-  if (!isMember) {
-    const err = new Error('No tienes acceso a este proyecto.')
-    err.status = 403
-    throw err
+  if (!user?.isSuperAdmin) {
+    await requireSameCompany(project, userId)
+    const isMember = project.members.some((m) => m.userId === userId)
+    if (!isMember) {
+      const err = new Error('No tienes acceso a este proyecto.')
+      err.status = 403
+      throw err
+    }
   }
 
   return project

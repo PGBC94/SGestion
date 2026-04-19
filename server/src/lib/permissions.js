@@ -1,8 +1,19 @@
 import { prisma } from './prisma.js'
 
+// ─── Super admin bypass ────────────────────────────────────────────────────────
+
+async function isSuperAdmin(userId) {
+  if (!userId) return false
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { isSuperAdmin: true } })
+  return user?.isSuperAdmin ?? false
+}
+
 // ─── Project-level guards ─────────────────────────────────────────────────────
 
 export async function getProjectMember(projectId, userId) {
+  if (await isSuperAdmin(userId)) {
+    return { projectId, userId, role: 'OWNER', scrumRole: 'SCRUM_MASTER' }
+  }
   return prisma.projectMember.findUnique({
     where: { projectId_userId: { projectId, userId } },
   })
@@ -46,7 +57,10 @@ export function requireNotViewer(member) {
 
 export async function requireSameCompany(project, callerId) {
   if (!project.companyId) return
-  const membership = await getCompanyMember(project.companyId, callerId)
+  if (await isSuperAdmin(callerId)) return
+  const membership = await prisma.companyMember.findUnique({
+    where: { companyId_userId: { companyId: project.companyId, userId: callerId } },
+  })
   if (!membership) {
     const err = new Error('No tienes acceso a este proyecto.')
     err.status = 403
@@ -57,6 +71,9 @@ export async function requireSameCompany(project, callerId) {
 // ─── Company-level guards ─────────────────────────────────────────────────────
 
 export async function getCompanyMember(companyId, userId) {
+  if (await isSuperAdmin(userId)) {
+    return { companyId, userId, role: 'OWNER' }
+  }
   return prisma.companyMember.findUnique({
     where: { companyId_userId: { companyId, userId } },
   })
