@@ -127,7 +127,8 @@ model Project {
   labels  Label[]
   notifications Notification[]
   chatMessages  ChatMessage[]
-  sprints Sprint[]
+  sprints       Sprint[]
+  dodTemplate   DodTemplate?
 
   @@index([companyId])
 }
@@ -179,21 +180,25 @@ model Task {
   dueDate        DateTime?
   sprintId       String?
   storyPoints    Int?
-  committedAt    DateTime?
-  completedAt    DateTime?
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  committedAt         DateTime?
+  completedAt         DateTime?
+  firstReviewPassedAt DateTime?
+  rejectionReason     String?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
 
-  project   Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  assignee  User?           @relation("TaskAssignee", fields: [assigneeId], references: [id])
-  reporter  User            @relation("TaskReporter", fields: [reporterId], references: [id])
-  checklist ChecklistItem[]
-  bug       Bug?
-  timeLogs  TimeLog[]
-  labels    TaskLabel[]
-  comments      Comment[]
-  notifications Notification[]
-  sprint    Sprint?         @relation(fields: [sprintId], references: [id], onDelete: SetNull)
+  project            Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignee           User?              @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  reporter           User               @relation("TaskReporter", fields: [reporterId], references: [id])
+  checklist          ChecklistItem[]
+  bug                Bug?
+  timeLogs           TimeLog[]
+  labels             TaskLabel[]
+  comments           Comment[]
+  notifications      Notification[]
+  sprint             Sprint?            @relation(fields: [sprintId], references: [id], onDelete: SetNull)
+  acceptanceCriteria AcceptanceCriteria[]
+  dodCompletions     TaskDodCompletion[]
 
   @@index([projectId, status])
   @@index([projectId, sprintId])
@@ -366,4 +371,49 @@ model TeamProject {
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@id([teamId, projectId])
+}
+
+model AcceptanceCriteria {
+  id          String   @id @default(cuid())
+  taskId      String
+  description String
+  passed      Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+}
+
+model DodTemplate {
+  id        String   @id @default(cuid())
+  projectId String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  items   DodItem[]
+}
+
+model DodItem {
+  id         String   @id @default(cuid())
+  templateId String
+  text       String
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  template           DodTemplate         @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  taskDodCompletions TaskDodCompletion[]
+}
+
+model TaskDodCompletion {
+  taskId    String
+  dodItemId String
+  completed Boolean @default(false)
+
+  task    Task    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  dodItem DodItem @relation(fields: [dodItemId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, dodItemId])
 }
