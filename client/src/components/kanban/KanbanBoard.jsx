@@ -16,13 +16,16 @@ import useLabelStore from '../../stores/useLabelStore.js'
 import { KANBAN_COLUMNS } from '../../constants/enums.js'
 import KanbanColumn from './KanbanColumn.jsx'
 import TaskCard from './TaskCard.jsx'
+import DodModal from '../task/DodModal.jsx'
 import { updateTaskStatus, reorderTasks } from '../../api/tasks.api.js'
+import * as dodApi from '../../api/dod.api.js'
 
 export default function KanbanBoard({ projectId, columns, sprintId }) {
   const cols = columns ?? KANBAN_COLUMNS
   const { tasksByProject, fetchTasks, moveTask } = useTaskStore()
   const { fetchLabels } = useLabelStore()
   const [activeTask, setActiveTask] = useState(null)
+  const [dodModalPayload, setDodModalPayload] = useState(null)
   const allTasks = tasksByProject[projectId] ?? []
   const tasks = sprintId ? allTasks.filter((t) => t.sprintId === sprintId) : allTasks
 
@@ -70,7 +73,19 @@ export default function KanbanBoard({ projectId, columns, sprintId }) {
     const sourceStatus = task.status
     const targetColumnTasks = tasksByColumn[targetStatus].filter((t) => t.id !== taskId)
 
-    // Optimistic update
+    // Non-optimistic path for DONE: open DodModal instead of moving card
+    if (targetStatus === 'DONE') {
+      try {
+        const dodItems = await dodApi.getDodForTask(taskId)
+        setDodModalPayload({ taskId, task, dodItems })
+      } catch {
+        // If fetch fails, still open modal with empty items — server assertDodAcClear is the gate
+        setDodModalPayload({ taskId, task, dodItems: [] })
+      }
+      return  // Do not proceed to optimistic update
+    }
+
+    // Optimistic update for non-DONE targets
     moveTask(taskId, targetStatus, projectId)
 
     try {
@@ -105,26 +120,40 @@ export default function KanbanBoard({ projectId, columns, sprintId }) {
   }
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCorners}
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
-    >
-      <div className="flex gap-4 overflow-x-auto pb-4">
-        {cols.map((column) => (
-          <KanbanColumn
-            key={column.key}
-            column={column}
-            tasks={tasksByColumn[column.key]}
-            projectId={projectId}
-          />
-        ))}
-      </div>
+    <>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+      >
+        <div className="flex gap-4 overflow-x-auto pb-4">
+          {cols.map((column) => (
+            <KanbanColumn
+              key={column.key}
+              column={column}
+              tasks={tasksByColumn[column.key]}
+              projectId={projectId}
+            />
+          ))}
+        </div>
 
-      <DragOverlay>
-        {activeTask ? <TaskCard task={activeTask} /> : null}
-      </DragOverlay>
-    </DndContext>
+        <DragOverlay>
+          {activeTask ? <TaskCard task={activeTask} /> : null}
+        </DragOverlay>
+      </DndContext>
+
+      {dodModalPayload && (
+        <DodModal
+          task={dodModalPayload.task}
+          dodItems={dodModalPayload.dodItems}
+          onClose={() => setDodModalPayload(null)}
+          onSuccess={() => {
+            setDodModalPayload(null)
+            fetchTasks(projectId)
+          }}
+        />
+      )}
+    </>
   )
 }

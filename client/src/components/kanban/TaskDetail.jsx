@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import useTaskStore from '../../stores/useTaskStore.js'
+import useProjectStore from '../../stores/useProjectStore.js'
+import useAuthStore from '../../stores/useAuthStore.js'
 import ChecklistSection from './ChecklistSection.jsx'
 import BugSection from './BugSection.jsx'
 import TimeSection from './TimeSection.jsx'
 import LabelsSection from './LabelsSection.jsx'
+import AcceptanceCriteria from '../task/AcceptanceCriteria.jsx'
+import DefinitionOfDone from '../task/DefinitionOfDone.jsx'
 import {
   TaskStatus,
   TaskType,
@@ -14,7 +18,7 @@ import {
   TASK_TYPE_COLORS,
 } from '../../constants/enums.js'
 
-const TABS = ['Info', 'Checklist', 'Bug', 'Tiempo', 'Labels']
+const TABS = ['Info', 'Criterios', 'DoD', 'Checklist', 'Bug', 'Tiempo', 'Labels']
 
 function EditableField({ label, value, onSave, multiline = false, as: Component = 'text' }) {
   const [editing, setEditing] = useState(false)
@@ -77,6 +81,9 @@ function EditableField({ label, value, onSave, multiline = false, as: Component 
 export default function TaskDetail() {
   const { selectedTaskId, fullTask, setSelectedTask, updateTask, deleteTask, refreshFullTask } =
     useTaskStore()
+  const currentProject = useProjectStore((s) => s.currentProject)
+  const user = useAuthStore((s) => s.user)
+  const currentMember = currentProject?.members?.find((m) => m.userId === user?.id)
   const [activeTab, setActiveTab] = useState('Info')
 
   useEffect(() => {
@@ -271,6 +278,25 @@ export default function TaskDetail() {
                 <p>Creado: {new Date(fullTask.createdAt).toLocaleDateString('es')}</p>
               </div>
             </div>
+          )}
+
+          {activeTab === 'Criterios' && (
+            <AcceptanceCriteria
+              taskId={fullTask.id}
+              items={fullTask.acceptanceCriteria ?? []}
+              onRefresh={refreshFullTask}
+              currentMember={currentMember}
+              task={fullTask}
+            />
+          )}
+
+          {activeTab === 'DoD' && (
+            <DefinitionOfDone
+              taskId={fullTask.id}
+              items={fullTask.dodCompletions ?? []}
+              onRefresh={refreshFullTask}
+              currentMember={currentMember}
+            />
           )}
 
           {activeTab === 'Checklist' && (
