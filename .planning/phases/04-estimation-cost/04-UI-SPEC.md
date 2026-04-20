@@ -1,7 +1,7 @@
 ---
 phase: 4
 slug: estimation-cost
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: 2026-04-20
@@ -58,11 +58,13 @@ Exceptions:
 | Body | 14px | `text-sm` | 400 normal | (default) | 1.43 (Tailwind default) | Table cells, form labels, row content |
 | Label | 12px | `text-xs` | 400 normal | (default) | 1.33 | Field labels, table column headers, badges |
 | Heading | 20px | `text-xl` | 700 bold | `font-bold` | 1.4 | Page titles — `CostPage`, settings section titles |
-| Subheading | 14px | `text-sm` | 600 semibold | `font-semibold` | 1.43 | Section group labels (e.g. "Totales por desarrollador") |
+| Subheading | 14px | `text-sm` | 700 bold | `font-bold` | 1.43 | Section group labels (e.g. "Totales por desarrollador") |
+
+**Weights used: exactly 2 — 400 normal (Body, Label, numeric content) and 700 bold (Heading, Subheading).**
 
 **Source:** Extracted from `TimePage.jsx` (`text-xl font-bold` page title, `text-sm` body, `text-xs uppercase` table headers), `ProjectSettingsPage.jsx` (`text-base font-bold` used once — normalize to `text-xl font-bold` for consistency).
 
-Currency and numeric values always rendered in `text-sm font-medium text-white` to match the hours-duration pattern in `TimePage.jsx`.
+Currency and numeric values always rendered in `text-sm text-white` to match the hours-duration pattern in `TimePage.jsx`.
 
 ---
 
@@ -82,7 +84,7 @@ Accent reserved for:
 - Numeric highlights where positive (estimated hours total display: `text-indigo-400`)
 - Avatar background (`bg-indigo-600`)
 
-Accent is NOT used for: general text, decorative borders, table rows, column headers, or cost figures (cost values use `text-white font-medium`).
+Accent is NOT used for: general text, decorative borders, table rows, column headers, or cost figures (cost values use `text-white`).
 
 **Source:** Observed across all existing pages. No deviation from this palette introduced in Phase 4.
 
@@ -90,8 +92,8 @@ Accent is NOT used for: general text, decorative borders, table rows, column hea
 
 | Semantic Token | Tailwind Value | Purpose |
 |---------------|---------------|---------|
-| Cost estimated | `text-white font-medium` | Estimated cost column value |
-| Cost actual | `text-white font-medium` | Actual cost column value |
+| Cost estimated | `text-white` | Estimated cost column value |
+| Cost actual | `text-white` | Actual cost column value |
 | Cost over-budget | `text-red-400` | Actual cost > estimated cost |
 | Cost under-budget | `text-emerald-400` | Actual cost < estimated cost |
 | Rate not set | `text-gray-600 italic` | When `hourlyRate` is null — "Sin tarifa" |
@@ -107,6 +109,8 @@ Accent is NOT used for: general text, decorative borders, table rows, column hea
 ### New Components (Phase 4)
 
 #### 1. `client/src/pages/CostPage.jsx`
+
+**Primary visual anchor:** page title `text-xl font-bold text-white` — mirrors `TimePage.jsx` heading convention.
 
 **Layout:** Follows `TimePage.jsx` structure exactly.
 
@@ -156,7 +160,7 @@ Column visibility: render cost columns only if `estimatedCost` key exists on the
 
 Table header row: `border-b border-gray-800 text-gray-500 text-xs uppercase tracking-wider`.
 Table body rows: `border-b border-gray-800/50`. Hover: `hover:bg-gray-900/50`.
-Last row (totals): `border-t border-gray-700 font-semibold text-white`.
+Last row (totals): `border-t border-gray-700 font-bold text-white`.
 
 **Loading state:** `<div class="text-gray-400 text-sm">Cargando costos...</div>` — matches `TimePage.jsx` loading pattern.
 
@@ -224,13 +228,13 @@ OR: Create a separate `CompanySettingsPage.jsx` if company-level management is d
       <option>ARS</option>
     </select>
     <button class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-2 py-1 rounded">
-      Guardar
+      Guardar tarifa
     </button>
   </div>
 </div>
 ```
 
-Rate input saves on explicit "Guardar" button click, not on blur — prevents accidental saves. No optimistic update: display inline confirmation ("Guardado") and error ("Error al guardar") per row after server response.
+Rate input saves on explicit "Guardar tarifa" button click, not on blur — prevents accidental saves. No optimistic update: display inline confirmation ("Guardado") and error ("Error al guardar") per row after server response.
 
 Inline confirmation: `<span class="text-xs text-emerald-400 ml-1">Guardado</span>` — fades after 2s.
 Inline error: `<span class="text-xs text-red-400 ml-1">{error}</span>` — persists until user retries.
@@ -300,7 +304,7 @@ Position: after the `{task.storyPoints}` badge, before the assignee avatar. Same
 | Error state | "No se pudo cargar el desglose de costos. Intenta recargar la página." |
 | Loading state | "Cargando costos..." |
 | Settings tab label | "Tarifas" |
-| Rate save button | "Guardar" |
+| Rate save button | "Guardar tarifa" |
 | Rate save confirmation | "Guardado" |
 | Rate save error | "Error al guardar" |
 | EstimatedHours task field label | "Horas estimadas" (already in TaskDetail.jsx) |
@@ -336,7 +340,7 @@ This must NOT use any role check from `useAuthStore`. The client never inspects 
 ### Rate save interaction
 
 1. User edits rate input and/or currency select.
-2. Clicks "Guardar" button for that member row.
+2. Clicks "Guardar tarifa" button for that member row.
 3. Button shows disabled state + loading indicator ("...") during request.
 4. On success: restore button, show "Guardado" green confirmation for 2s.
 5. On error: restore button, show persistent red error message.
@@ -419,7 +423,7 @@ No external component registries. All UI is plain Tailwind utility classes follo
 | Tab bar (ProjectSettingsPage.jsx pattern) | Codebase — ProjectSettingsPage.jsx | "Tarifas" tab uses same pattern |
 | estimatedHours already in TaskDetail | Codebase — TaskDetail.jsx L226–238 | No new UI work for COST-01 |
 | Data-driven cost column visibility | RESEARCH.md + CLAUDE.md COST-06 | Client must not use role check |
-| Language: Spanish | Codebase — all existing copy | "Costo", "Tarifa", "Guardar" |
+| Language: Spanish | Codebase — all existing copy | "Costo", "Tarifa", "Guardar tarifa" |
 | No shadcn/component library | Codebase scan — no components.json | Plain Tailwind only |
 | Sprint selector defaults to active sprint | RESEARCH.md Open Question 2 | Fallback to project-wide if no active |
 | `requireCompanyAdmin` for rate endpoint | RESEARCH.md Pitfall 5 | Company-scoped, not project-scoped |
