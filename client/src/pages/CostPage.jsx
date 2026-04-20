@@ -187,12 +187,13 @@ export default function CostPage() {
             </thead>
             <tbody>
               {breakdown.map((item) => {
-                const actualCostColor =
-                  item.actualCost > item.estimatedCost
+                const actualCostColor = hasCostData
+                  ? item.actualCost > item.estimatedCost
                     ? 'text-red-400'
                     : item.actualCost < item.estimatedCost && item.actualCost > 0
                     ? 'text-emerald-400'
                     : 'text-white'
+                  : 'text-white'
 
                 return (
                   <tr
