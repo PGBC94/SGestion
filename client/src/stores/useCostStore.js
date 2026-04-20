@@ -15,7 +15,11 @@ const useCostStore = create((set) => ({
       }))
       return breakdown
     } catch (err) {
-      set({ loading: false })
+      set((s) => {
+        const next = { ...s.breakdownByProject }
+        delete next[projectId]
+        return { breakdownByProject: next, loading: false }
+      })
       throw err
     }
   },
