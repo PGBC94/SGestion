@@ -7,6 +7,7 @@ import {
   requireSameCompany,
 } from '../../lib/permissions.js'
 import { emitToProject } from '../../lib/socket.js'
+import { snapshotSprintMetrics } from '../analytics/analytics.service.js'
 
 function requireSprint(sprint) {
   if (!sprint) {
@@ -184,11 +185,12 @@ export async function completeSprint(sprintId, userId) {
       where: { sprintId, status: { not: 'DONE' } },
       data: { sprintId: null, committedAt: null },
     })
-    // TODO (Phase 5): call snapshotSprintMetrics(sprintId, tx) here
+    await snapshotSprintMetrics(sprintId, tx)
     return completed
   })
 
   emitToProject(sprint.projectId, 'sprint:completed', { sprintId }) // AFTER transaction
+  emitToProject(sprint.projectId, 'sprint:metricsSnapshotted', { sprintId })
   return result
 }
 
