@@ -1,6 +1,6 @@
 # SGestion — Project State
 
-**Last updated:** 2026-04-20T11:28:46Z
+**Last updated:** 2026-04-20T11:40:15Z
 **Milestone:** v1 Beta
 
 ---
@@ -11,8 +11,8 @@
 |-------|-------|
 | Current Phase | 4 |
 | Active Phase | Phase 4: Estimation & Cost |
-| Current Plan | 04-04-PLAN.md (Wave 2 — next to execute) |
-| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 complete (human-approved 2026-04-18). Phase 3 complete (executed 2026-04-19 — 7/7 plans, tests green). Phase 4 in progress (3/5 plans complete — schema migration + updateMemberRate + cost server module done). |
+| Current Plan | 04-05-PLAN.md (Wave 3 — next to execute) |
+| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 complete (human-approved 2026-04-18). Phase 3 complete (executed 2026-04-19 — 7/7 plans, tests green). Phase 4 in progress (4/5 plans complete — schema migration + updateMemberRate + cost server module + client layer done). |
 | Phases Complete | 3 of 5 |
 
 ```
@@ -151,7 +151,7 @@ None currently.
 
 ## Session Continuity
 
-**Next action:** Execute `04-04-PLAN.md` — client layer: cost.api.js + useCostStore.js + CostPage.jsx with data-driven column visibility (COST-04, COST-05, COST-06).
+**Next action:** Execute `04-05-PLAN.md` — wire CostPage into App.jsx route + Sidebar.jsx nav entry; ProjectSettingsPage.jsx "Tarifas" tab for hourly rate management.
 
 **Context to restore if session interrupted:**
 - Phase 1 fully complete and human-verified (2026-04-18)
@@ -160,10 +160,11 @@ None currently.
 - Phase 4 Plan 01 complete (2026-04-20) — Wave 0 test stubs, cost.test.js with 8 RED-state test cases
 - Phase 4 Plan 02 complete (2026-04-20) — CompanyMember hourlyRate/currency schema + PATCH /rate endpoint + cost.service.js
 - Phase 4 Plan 03 complete (2026-04-20) — cost.routes.js + cost.controller.js + app.js Phase 4 route block; all 8 cost tests pass (50 total, 26 todo)
+- Phase 4 Plan 04 complete (2026-04-20) — cost.api.js + useCostStore.js + CostPage.jsx; data-driven column visibility (COST-06); no client-side role check
 - Key constraint: `assertDodAcClear()` on ALL 3 DONE code paths (updateStatus, updateTask, reorderTasks)
 - Key constraint: DoD snapshot inside startSprint transaction, not at task creation
 - Key constraint: GET /api/projects/:projectId/cost is live; cost fields stripped server-side for DEVELOPER role (COST-06)
-- Phase 4 focus: client layer next — CostPage.jsx reads cost fields from server response, not from client-side role check
+- Key constraint: CostPage.jsx uses hasCostData check on server response — no scrumRole reference in client component
 
 ---
 

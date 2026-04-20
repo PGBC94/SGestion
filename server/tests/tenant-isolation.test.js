@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('../src/lib/prisma.js', () => ({
   prisma: {
+    user: { findUnique: vi.fn() },
     team: { findUnique: vi.fn() },
     project: { findUnique: vi.fn() },
     companyMember: { findUnique: vi.fn() },

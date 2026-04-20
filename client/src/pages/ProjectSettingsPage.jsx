@@ -24,10 +24,17 @@ export default function ProjectSettingsPage() {
   const canEditRoles =
     currentMember?.role === ProjectRole.OWNER || currentMember?.role === ProjectRole.ADMIN
 
+  const updateProject = useProjectStore((s) => s.updateProject)
+
   const handleRoleChange = async (memberId, scrumRole) => {
     try {
       await sprintsApi.updateScrumRole(projectId, memberId, scrumRole)
       setErrors((e) => ({ ...e, [memberId]: null }))
+      updateProject(projectId, {
+        members: members.map((m) =>
+          m.userId === memberId ? { ...m, scrumRole } : m
+        ),
+      })
     } catch (err) {
       setErrors((e) => ({
         ...e,

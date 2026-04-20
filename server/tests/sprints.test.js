@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // Mock prisma before importing service (vitest hoists these)
 vi.mock('../src/lib/prisma.js', () => ({
   prisma: {
+    user: { findUnique: vi.fn() },
     project: { findUnique: vi.fn() },
     sprint: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), findFirst: vi.fn() },
     projectMember: { findUnique: vi.fn() },

@@ -10,8 +10,7 @@ const ProjectNav = ({ project }) => {
   if (!id || id !== project.id) return null
 
   const currentMember = currentProject?.members?.find((m) => m.userId === user?.id)
-  const canViewSettings =
-    currentMember?.role === 'OWNER' || currentMember?.role === 'ADMIN'
+  const canViewSettings = currentMember != null
 
   const navLinks = [
     { to: `/projects/${project.id}/board`, label: 'Sprint' },
