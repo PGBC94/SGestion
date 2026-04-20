@@ -76,7 +76,12 @@ export async function getTotalTime(req, res, next) {
 
 export async function getProjectTimeLogs(req, res, next) {
   try {
-    const logs = await timeLogsService.getProjectTimeLogs(req.params.projectId, req.user.sub)
+    const { dateFrom, dateTo } = req.query
+    const logs = await timeLogsService.getProjectTimeLogs(
+      req.params.projectId,
+      req.user.sub,
+      { dateFrom, dateTo }
+    )
     res.json(logs)
   } catch (err) {
     next(err)
