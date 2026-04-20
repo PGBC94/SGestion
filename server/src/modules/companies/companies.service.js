@@ -119,9 +119,11 @@ export async function updateMemberRate(companyId, callerId, targetUserId, { hour
     err.status = 404
     throw err
   }
+  const updateData = { hourlyRate: hourlyRate ?? null }
+  if (currency !== undefined) updateData.currency = currency
   return prisma.companyMember.update({
     where: { companyId_userId: { companyId, userId: targetUserId } },
-    data: { hourlyRate: hourlyRate ?? null, currency: currency ?? 'USD' },
+    data: updateData,
     include: { user: { select: { id: true, name: true, email: true } } },
   })
 }
