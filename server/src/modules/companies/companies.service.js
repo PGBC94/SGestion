@@ -109,3 +109,19 @@ export async function listProjects(companyId, userId) {
   requireCompanyMember(member)
   return prisma.project.findMany({ where: { companyId } })
 }
+
+export async function updateMemberRate(companyId, callerId, targetUserId, { hourlyRate, currency }) {
+  const caller = await getCompanyMember(companyId, callerId)
+  requireCompanyAdmin(caller)
+  const target = await getCompanyMember(companyId, targetUserId)
+  if (!target) {
+    const err = new Error('El usuario no es miembro de esta empresa.')
+    err.status = 404
+    throw err
+  }
+  return prisma.companyMember.update({
+    where: { companyId_userId: { companyId, userId: targetUserId } },
+    data: { hourlyRate: hourlyRate ?? null, currency: currency ?? 'USD' },
+    include: { user: { select: { id: true, name: true, email: true } } },
+  })
+}

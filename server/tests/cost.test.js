@@ -66,7 +66,7 @@ describe('COST-01: task updateTask with estimatedHours persists via prisma.task.
       status: 'TODO',
     })
     prisma.task.update.mockResolvedValue({ id: 'task-1', estimatedHours: 4 })
-    await updateTask('proj-1', 'task-1', 'user-sm', { estimatedHours: 4 })
+    await updateTask('task-1', 'user-sm', { estimatedHours: 4 })
     expect(prisma.task.update).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ estimatedHours: 4 }),

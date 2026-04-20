@@ -20,6 +20,10 @@ const inviteMemberSchema = z.object({
   email: z.string().email('Email inválido.'),
   role: z.enum(['ADMIN', 'MEMBER'], { message: 'Rol inválido.' }),
 })
+const updateMemberRateSchema = z.object({
+  hourlyRate: z.number().min(0).max(99999).nullable().optional(),
+  currency: z.string().length(3).optional(),
+})
 
 export async function createCompany(req, res, next) {
   try {
@@ -84,5 +88,18 @@ export async function listProjects(req, res, next) {
   try {
     const projects = await companiesService.listProjects(req.params.companyId, req.user.sub)
     res.json(projects)
+  } catch (err) { next(err) }
+}
+
+export async function updateMemberRate(req, res, next) {
+  try {
+    const data = validate(updateMemberRateSchema, req.body)
+    const member = await companiesService.updateMemberRate(
+      req.params.companyId,
+      req.user.sub,
+      req.params.userId,
+      data
+    )
+    res.json(member)
   } catch (err) { next(err) }
 }
