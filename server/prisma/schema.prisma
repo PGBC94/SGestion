@@ -329,11 +329,13 @@ model Company {
 }
 
 model CompanyMember {
-  id        String      @id @default(cuid())
-  companyId String
-  userId    String
-  role      CompanyRole @default(MEMBER)
-  joinedAt  DateTime    @default(now())
+  id         String      @id @default(cuid())
+  companyId  String
+  userId     String
+  role       CompanyRole @default(MEMBER)
+  joinedAt   DateTime    @default(now())
+  hourlyRate Decimal?    @db.Decimal(10, 2)
+  currency   String?     @default("USD")
 
   company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
