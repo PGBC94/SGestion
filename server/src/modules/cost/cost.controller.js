@@ -13,7 +13,7 @@ function validate(schema, data) {
 }
 
 const getCostQuerySchema = z.object({
-  sprintId: z.string().optional(),
+  sprintId: z.string().cuid().optional(),
 })
 
 export async function getCostBreakdown(req, res, next) {
