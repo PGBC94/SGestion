@@ -72,9 +72,15 @@ export async function getCostBreakdown(projectId, sprintId, userId) {
     ])
   )
 
+  // Filter out project members who are no longer company members (stale membership)
+  const companyMemberUserIds = new Set(companyMembers.map((cm) => cm.userId))
+  const activeProjectMembers = project.companyId
+    ? projectMembers.filter((pm) => companyMemberUserIds.has(pm.userId))
+    : projectMembers
+
   // Application-layer multiply (Prisma cannot cross-table SUM x JOIN in one query)
   // NOTE: always call Number(hourlyRate) — Prisma returns Prisma.Decimal, not a JS number
-  const breakdown = projectMembers.map((pm) => {
+  const breakdown = activeProjectMembers.map((pm) => {
     const rateNum = rateMap[pm.userId]?.rate ? Number(rateMap[pm.userId].rate) : 0
     const currency = rateMap[pm.userId]?.currency ?? 'USD'
     const estimatedHours = estimatedMap[pm.userId] ?? 0
