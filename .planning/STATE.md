@@ -1,6 +1,6 @@
 # SGestion — Project State
 
-**Last updated:** 2026-04-18
+**Last updated:** 2026-04-20
 **Milestone:** v1 Beta
 
 ---
@@ -9,15 +9,15 @@
 
 | Field | Value |
 |-------|-------|
-| Current Phase | 3 |
-| Active Phase | Phase 3: Quality Gates |
-| Current Plan | — (not yet planned) |
-| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 complete (human-approved 2026-04-18). Phase 3 context gathered 2026-04-18 — ready to plan. |
-| Phases Complete | 2 of 5 |
+| Current Phase | 4 |
+| Active Phase | Phase 4: Estimation & Cost |
+| Current Plan | 04-02-PLAN.md (Wave 1 — next to execute) |
+| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 complete (human-approved 2026-04-18). Phase 3 complete (executed 2026-04-19 — 7/7 plans, tests green). Phase 4 in progress (1/5 plans complete — Wave 0 test stubs done). |
+| Phases Complete | 3 of 5 |
 
 ```
-Progress: [####################....................] 40%
-Phase 1 [##########] Phase 2 [##########] Phase 3 [..........] Phase 4 [..........] Phase 5 [..........]
+Progress: [##############################..........] 60%
+Phase 1 [##########] Phase 2 [##########] Phase 3 [##########] Phase 4 [..........] Phase 5 [..........]
 ```
 
 ---
@@ -28,6 +28,7 @@ Phase 1 [##########] Phase 2 [##########] Phase 3 [..........] Phase 4 [........
 |-------|-----------|-------|
 | Phase 1: Foundation | 2026-04-18 | 7/7 plans, human-verified — permissions.js, company/team hierarchy, auth fixes |
 | Phase 2: Sprint Core | 2026-04-18 | 8/8 plans, human-approved — Scrum roles, sprint lifecycle, backlog, story points |
+| Phase 3: Quality Gates | 2026-04-19 | 7/7 plans executed + UAT complete (10/10 pass) — bug fix: AppLayout now loads currentProject |
 
 ---
 
@@ -150,15 +151,17 @@ None currently.
 
 ## Session Continuity
 
-**Next action:** `/gsd-plan-phase 3` — Phase 3 context gathered, ready to plan.
+**Next action:** Execute `04-02-PLAN.md` — schema migration (CompanyMember hourlyRate/currency) + updateMemberRate on companies module.
 
 **Context to restore if session interrupted:**
 - Phase 1 fully complete and human-verified (2026-04-18)
 - Phase 2 fully complete and human-approved (2026-04-18) — Scrum roles, sprint lifecycle, backlog, story points
-- Phase 3 context gathered (2026-04-18) — run `/gsd-plan-phase 3` to plan
+- Phase 3 fully complete (2026-04-19) — 7/7 plans executed, tests green (42 passed | 26 todo)
+- Phase 4 Plan 01 complete (2026-04-20) — Wave 0 test stubs, cost.test.js with 8 RED-state test cases
 - Key constraint: `assertDodAcClear()` on ALL 3 DONE code paths (updateStatus, updateTask, reorderTasks)
 - Key constraint: DoD snapshot inside startSprint transaction, not at task creation
-- Phase 3 UX decisions: AC → "Criterios" tab, DoD → "DoD" tab + blocking modal, DoD template in Project Settings, review submit/approve/reject all in Criterios tab
+- Phase 4 focus: hourly rates, estimated/actual cost, server-side stripping for DEVELOPER role (COST-06)
+- Wave 0 verify: `cd server && npx vitest run tests/cost.test.js` — all 8 tests fail at import (RED, expected)
 
 ---
 
