@@ -11,8 +11,8 @@
 
 - [x] **Phase 1: Foundation** — Permissions consolidation, security hardening, and multi-tenant company/team structure
 - [x] **Phase 2: Sprint Core** — Scrum roles, sprint lifecycle, backlog management, and story points
-- [ ] **Phase 3: Quality Gates** — Acceptance Criteria, Definition of Done, DONE gate enforcement, and AC review workflow
-- [ ] **Phase 4: Estimation & Cost** — Hourly rates, estimated vs. actual cost calculations, and role-gated cost visibility
+- [x] **Phase 3: Quality Gates** — Acceptance Criteria, Definition of Done, DONE gate enforcement, and AC review workflow
+- [x] **Phase 4: Estimation & Cost** — Hourly rates, estimated vs. actual cost calculations, and role-gated cost visibility
 - [ ] **Phase 5: Productivity Analytics** — Per-developer velocity, commitment rate, quality pass rate, and sprint dashboard
 
 ---
@@ -237,7 +237,7 @@ Plans:
 - [x] 04-02-PLAN.md — Schema migration: CompanyMember hourlyRate + currency + db push; updateMemberRate on companies module (COST-03)
 - [x] 04-03-PLAN.md — Cost server module: cost.routes.js + cost.controller.js + cost.service.js with COST-06 server-side strip + register in app.js (COST-01, COST-02, COST-04, COST-05, COST-06)
 - [x] 04-04-PLAN.md — Client layer: cost.api.js + useCostStore.js + CostPage.jsx with data-driven column visibility (COST-04, COST-05, COST-06)
-- [ ] 04-05-PLAN.md — Navigation wiring: App.jsx route + Sidebar Costo link + ProjectSettingsPage Tarifas tab + human checkpoint (COST-01, COST-03)
+- [x] 04-05-PLAN.md — Navigation wiring: App.jsx route + Sidebar Costo link + ProjectSettingsPage Tarifas tab + human checkpoint (COST-01, COST-03)
 
 **UI hint**: yes
 
@@ -295,7 +295,7 @@ Plans:
 | 1. Foundation | 7/7 | Complete | 2026-04-18 |
 | 2. Sprint Core | 8/8 | Complete | 2026-04-18 |
 | 3. Quality Gates | 7/7 | Complete | 2026-04-19 |
-| 4. Estimation & Cost | 3/5 | In progress | - |
+| 4. Estimation & Cost | 5/5 | Complete | 2026-04-20 |
 | 5. Productivity Analytics | 0/? | Not started | - |
 
 ---
