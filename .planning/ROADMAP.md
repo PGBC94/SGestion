@@ -282,7 +282,14 @@ Plans:
 - **Pitfall 6 (Moderate):** Quality pass rate integrity — `qualityRate` is computed from `firstReviewPassedAt IS NOT NULL`, not from the current AC `passed` state. AC items can be modified after snapshot; the timestamp is immutable.
 - **Pitfall 13 (Minor):** Fix `TimePage.jsx` in this phase as a forcing function — it demonstrates the anti-pattern the analytics service must avoid. Fixing it establishes the correct server-side aggregation pattern.
 
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [ ] 05-01-PLAN.md -- Wave 0 test stubs: analytics.test.js with 6 RED-state cases (ANLT-01..05)
+- [ ] 05-02-PLAN.md -- SprintMetric schema migration + db push [BLOCKING] (ANLT-05)
+- [ ] 05-03-PLAN.md -- analytics.service.js (snapshotSprintMetrics + getSprintAnalytics + getCumulativeAnalytics) + completeSprint wiring + TimePage server fix (ANLT-01..03, ANLT-05)
+- [ ] 05-04-PLAN.md -- analytics.routes.js + analytics.controller.js + register in app.js (ANLT-01..04)
+- [ ] 05-05-PLAN.md -- Client layer: analytics.api.js + useAnalyticsStore.js + AnalyticsPage.jsx + Sidebar + App.jsx + timeLogs.api.js client fix + npm install recharts + date-fns (ANLT-01..05)
 
 **UI hint**: yes
 
@@ -296,7 +303,7 @@ Plans:
 | 2. Sprint Core | 8/8 | Complete | 2026-04-18 |
 | 3. Quality Gates | 7/7 | Complete | 2026-04-19 |
 | 4. Estimation & Cost | 5/5 | Complete | 2026-04-20 |
-| 5. Productivity Analytics | 0/? | Not started | - |
+| 5. Productivity Analytics | 0/5 | Planned | - |
 
 ---
 
@@ -354,3 +361,4 @@ Plans:
 *Phase 2 planned: 2026-04-18 — 8 plans across 4 waves*
 *Phase 3 planned: 2026-04-18 — 7 plans across 5 waves*
 *Phase 4 planned: 2026-04-20 — 5 plans across 4 waves*
+*Phase 5 planned: 2026-04-20 — 5 plans across 4 waves*
