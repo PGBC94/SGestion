@@ -12,6 +12,7 @@ import ProjectSettingsPage from './pages/ProjectSettingsPage.jsx'
 import BugsPage from './pages/BugsPage.jsx'
 import TimePage from './pages/TimePage.jsx'
 import CostPage from './pages/CostPage.jsx'
+import AnalyticsPage from './pages/AnalyticsPage.jsx'
 
 export default function App() {
   const loadFromStorage = useAuthStore((s) => s.loadFromStorage)
@@ -36,6 +37,7 @@ export default function App() {
             <Route path="/projects/:id/bugs" element={<BugsPage />} />
             <Route path="/projects/:id/time" element={<TimePage />} />
             <Route path="/projects/:id/cost" element={<CostPage />} />
+            <Route path="/projects/:id/analytics" element={<AnalyticsPage />} />
           </Route>
         </Route>
 

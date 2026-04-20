@@ -3,8 +3,8 @@ import api from './axios.js'
 export const getTimeLogs = (taskId) =>
   api.get(`/tasks/${taskId}/time-logs`).then((r) => r.data)
 
-export const getProjectTimeLogs = (projectId) =>
-  api.get(`/projects/${projectId}/time-logs`).then((r) => r.data)
+export const getProjectTimeLogs = (projectId, params = {}) =>
+  api.get(`/projects/${projectId}/time-logs`, { params }).then((r) => r.data)
 
 export const getTotalTime = (taskId) =>
   api.get(`/tasks/${taskId}/time-logs/total`).then((r) => r.data)
