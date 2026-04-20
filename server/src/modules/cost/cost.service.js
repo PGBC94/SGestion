@@ -59,9 +59,12 @@ export async function getCostBreakdown(projectId, sprintId, userId) {
   const developerIds = projectMembers.map((pm) => pm.userId)
 
   // Hourly rates — filter to project members only (cross-company guard)
-  const companyMembers = await prisma.companyMember.findMany({
-    where: { companyId: project.companyId, userId: { in: developerIds } },
-  })
+  // When project.companyId is null (legacy projects), returns [] — all rates default to 0
+  const companyMembers = project.companyId
+    ? await prisma.companyMember.findMany({
+        where: { companyId: project.companyId, userId: { in: developerIds } },
+      })
+    : []
   const rateMap = Object.fromEntries(
     companyMembers.map((cm) => [
       cm.userId,
