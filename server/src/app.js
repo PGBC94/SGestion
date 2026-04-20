@@ -18,6 +18,7 @@ import backlogRoutes from './modules/backlog/backlog.routes.js'
 import acceptanceRoutes from './modules/acceptance/acceptance.routes.js'
 import dodRoutes from './modules/dod/dod.routes.js'
 import costRoutes from './modules/cost/cost.routes.js'
+import analyticsRoutes from './modules/analytics/analytics.routes.js'
 
 const app = express()
 
@@ -78,6 +79,9 @@ app.use('/api', dodRoutes)
 
 // ─── Phase 4 routes (Estimation & Cost) ──────────────────────────────────────
 app.use('/api', costRoutes)
+
+// ─── Phase 5 routes (Analytics) ──────────────────────────────────────────────
+app.use('/api', analyticsRoutes)
 
 // ─── Socket test (temp) ───────────────────────────────────────────────────────
 app.get('/api/socket-test', (_req, res) => {
