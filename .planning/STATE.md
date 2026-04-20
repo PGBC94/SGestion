@@ -1,6 +1,6 @@
 # SGestion — Project State
 
-**Last updated:** 2026-04-20
+**Last updated:** 2026-04-20T11:28:46Z
 **Milestone:** v1 Beta
 
 ---
@@ -11,8 +11,8 @@
 |-------|-------|
 | Current Phase | 4 |
 | Active Phase | Phase 4: Estimation & Cost |
-| Current Plan | 04-02-PLAN.md (Wave 1 — next to execute) |
-| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 complete (human-approved 2026-04-18). Phase 3 complete (executed 2026-04-19 — 7/7 plans, tests green). Phase 4 in progress (1/5 plans complete — Wave 0 test stubs done). |
+| Current Plan | 04-03-PLAN.md (Wave 1 — next to execute) |
+| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 complete (human-approved 2026-04-18). Phase 3 complete (executed 2026-04-19 — 7/7 plans, tests green). Phase 4 in progress (2/5 plans complete — schema migration + updateMemberRate done). |
 | Phases Complete | 3 of 5 |
 
 ```
@@ -151,17 +151,20 @@ None currently.
 
 ## Session Continuity
 
-**Next action:** Execute `04-02-PLAN.md` — schema migration (CompanyMember hourlyRate/currency) + updateMemberRate on companies module.
+**Next action:** Execute `04-03-PLAN.md` — cost server module: cost.routes.js + cost.controller.js registration in app.js (cost.service.js already created in Plan 02).
 
 **Context to restore if session interrupted:**
 - Phase 1 fully complete and human-verified (2026-04-18)
 - Phase 2 fully complete and human-approved (2026-04-18) — Scrum roles, sprint lifecycle, backlog, story points
 - Phase 3 fully complete (2026-04-19) — 7/7 plans executed, tests green (42 passed | 26 todo)
 - Phase 4 Plan 01 complete (2026-04-20) — Wave 0 test stubs, cost.test.js with 8 RED-state test cases
+- Phase 4 Plan 02 complete (2026-04-20) — CompanyMember hourlyRate/currency schema + PATCH /rate endpoint + cost.service.js
 - Key constraint: `assertDodAcClear()` on ALL 3 DONE code paths (updateStatus, updateTask, reorderTasks)
 - Key constraint: DoD snapshot inside startSprint transaction, not at task creation
+- Key constraint: cost.service.js already exists at server/src/modules/cost/cost.service.js (created ahead of Plan 03)
 - Phase 4 focus: hourly rates, estimated/actual cost, server-side stripping for DEVELOPER role (COST-06)
-- Wave 0 verify: `cd server && npx vitest run tests/cost.test.js` — all 8 tests fail at import (RED, expected)
+- All 8 cost.test.js tests passing (50 total, 26 todo)
+- Plan 03 task: create cost.routes.js + cost.controller.js, register in app.js — cost.service.js already done
 
 ---
 

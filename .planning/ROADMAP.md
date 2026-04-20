@@ -234,7 +234,7 @@ Cost data (hourly rates and computed cost totals) is visible only to SCRUM_MASTE
 
 Plans:
 - [x] 04-01-PLAN.md — Wave 0 test stubs: cost.test.js with 8 cases covering COST-01 through COST-06 (COST-01..06)
-- [ ] 04-02-PLAN.md — Schema migration: CompanyMember hourlyRate + currency + db push; updateMemberRate on companies module (COST-03)
+- [x] 04-02-PLAN.md — Schema migration: CompanyMember hourlyRate + currency + db push; updateMemberRate on companies module (COST-03)
 - [ ] 04-03-PLAN.md — Cost server module: cost.routes.js + cost.controller.js + cost.service.js with COST-06 server-side strip + register in app.js (COST-01, COST-02, COST-04, COST-05, COST-06)
 - [ ] 04-04-PLAN.md — Client layer: cost.api.js + useCostStore.js + CostPage.jsx with data-driven column visibility (COST-04, COST-05, COST-06)
 - [ ] 04-05-PLAN.md — Navigation wiring: App.jsx route + Sidebar Costo link + ProjectSettingsPage Tarifas tab + human checkpoint (COST-01, COST-03)
