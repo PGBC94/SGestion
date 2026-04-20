@@ -17,6 +17,7 @@ const ProjectNav = ({ project }) => {
     { to: `/projects/${project.id}/backlog`, label: 'Backlog' },
     { to: `/projects/${project.id}/bugs`, label: 'Bugs' },
     { to: `/projects/${project.id}/time`, label: 'Tiempo' },
+    { to: `/projects/${project.id}/cost`, label: 'Costo' },
   ]
 
   return (
