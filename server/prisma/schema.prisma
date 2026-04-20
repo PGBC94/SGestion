@@ -106,6 +106,7 @@ model User {
   chatMessages   ChatMessage[]
   companyMembers CompanyMember[]
   teamMembers    TeamMember[]
+  sprintMetrics  SprintMetric[]
 }
 
 model Project {
@@ -145,8 +146,9 @@ model Sprint {
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  tasks   Task[]
+  project       Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks         Task[]
+  sprintMetrics SprintMetric[]
 
   @@index([projectId, status])
 }
@@ -419,4 +421,20 @@ model TaskDodCompletion {
   dodItem DodItem @relation(fields: [dodItemId], references: [id], onDelete: Cascade)
 
   @@id([taskId, dodItemId])
+}
+
+model SprintMetric {
+  id             String @id @default(cuid())
+  sprintId       String
+  userId         String
+  velocity       Int    @default(0)
+  committed      Int    @default(0)
+  qualityRate    Float  @default(0)
+  commitmentRate Float  @default(0)
+
+  sprint Sprint @relation(fields: [sprintId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([sprintId, userId])
+  @@index([userId])
 }
