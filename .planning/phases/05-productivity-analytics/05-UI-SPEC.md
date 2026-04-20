@@ -1,7 +1,7 @@
 ---
 phase: 5
 slug: productivity-analytics
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: 2026-04-20
@@ -42,6 +42,13 @@ Declared values (must be multiples of 4):
 | 3xl | 64px | Empty-state top/bottom (`py-16` = 64px — matches existing empty state convention) |
 
 Exceptions:
+
+| Class | Computed value | Rationale |
+|-------|---------------|-----------|
+| `py-1.5` | 6px | Form control vertical padding (sprint selector `<select>`): 6px (`py-1.5`) — inherited from CostPage exact markup replication; intentionally preserved for visual parity. |
+| `py-3` | 12px | Table header cell vertical padding (`<th class="py-3 px-4 ...">`) — not in the declared 4pt token set but consistently used across CostPage and TimePage table headers; declared exception to allow exact markup replication. |
+
+Additional non-spacing exceptions:
 - Chart container height: 300px fixed (px value, not spacing token) to avoid recharts ResponsiveContainer zero-height pitfall.
 - Avatar size: 28px (w-7 h-7) — not on the 8-pt scale but matches existing avatar convention in CostPage and TimePage exactly.
 - KPI card inner padding: `p-4` (16px) — matches CostPage card pattern.
@@ -64,6 +71,7 @@ Notes:
 - KPI card label uses `text-xs` at weight 400 in `text-gray-500`.
 - No display-size type (28px+) is needed in this phase.
 - Maximum weights in use: 400 (regular) and 700 (bold) — no intermediate weights.
+- Recharts tooltip `contentStyle` uses `fontSize: '14px'` (matching `text-sm`). Recharts Legend `wrapperStyle` uses `fontSize: '14px'` (matching `text-sm`). Axis tick `fontSize` props use `12` (matching `text-xs`).
 
 Source: Extracted from `CostPage.jsx` and `TimePage.jsx` heading and table patterns.
 
@@ -97,6 +105,8 @@ Secondary semantic colors:
 - `text-white` — primary data values in table cells and KPI card values.
 - `border-gray-800` — table row dividers, card borders.
 - `border-gray-700` — form control borders (sprint selector `<select>`).
+
+Primary focal point: KPI summary cards row (Velocidad Total / Compromiso Promedio / Calidad Promedio) — first data element below the page header, uses bold 20px values on dark card backgrounds to draw the eye.
 
 Source: All values read directly from `CostPage.jsx`, `TimePage.jsx`, and `Sidebar.jsx`.
 
@@ -226,11 +236,11 @@ Chart container: `<div class="h-[300px] w-full">` — explicit pixel height on p
   <BarChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
     <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
     <XAxis dataKey="name" tick={{ fill: '#9ca3af', fontSize: 12 }} />
-    <YAxis tick={{ fill: '#9ca3af', fontSize: 12 }} label={{ value: 'Pts', angle: -90, position: 'insideLeft', fill: '#6b7280', fontSize: 11 }} />
+    <YAxis tick={{ fill: '#9ca3af', fontSize: 12 }} label={{ value: 'Pts', angle: -90, position: 'insideLeft', fill: '#6b7280', fontSize: 12 }} />
     <Tooltip
-      contentStyle={{ backgroundColor: '#111827', border: '1px solid #374151', color: '#fff', fontSize: '13px' }}
+      contentStyle={{ backgroundColor: '#111827', border: '1px solid #374151', color: '#fff', fontSize: '14px' }}
     />
-    <Legend wrapperStyle={{ fontSize: '13px', color: '#9ca3af' }} />
+    <Legend wrapperStyle={{ fontSize: '14px', color: '#9ca3af' }} />
     <Bar dataKey="committed" name="Comprometido" fill="#6366f1" radius={[2, 2, 0, 0]} />
     <Bar dataKey="completed" name="Completado" fill="#10b981" radius={[2, 2, 0, 0]} />
   </BarChart>
@@ -354,11 +364,11 @@ No third-party shadcn block registries declared. Registry vetting gate is not ap
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-04-20
