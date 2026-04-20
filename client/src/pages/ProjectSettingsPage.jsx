@@ -30,12 +30,15 @@ export default function ProjectSettingsPage() {
 
   const updateProject = useProjectStore((s) => s.updateProject)
 
+  const members = currentProject?.members ?? []
+
   const handleRoleChange = async (memberId, scrumRole) => {
     try {
       await sprintsApi.updateScrumRole(projectId, memberId, scrumRole)
       setErrors((e) => ({ ...e, [memberId]: null }))
+      const latestMembers = useProjectStore.getState().currentProject?.members ?? []
       updateProject(projectId, {
-        members: members.map((m) =>
+        members: latestMembers.map((m) =>
           m.userId === memberId ? { ...m, scrumRole } : m
         ),
       })
@@ -74,8 +77,6 @@ export default function ProjectSettingsPage() {
       setRateSaving((s) => ({ ...s, [member.userId]: false }))
     }
   }
-
-  const members = currentProject?.members ?? []
 
   return (
     <div className="h-full flex flex-col p-6">
