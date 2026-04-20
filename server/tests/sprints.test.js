@@ -118,7 +118,8 @@ it('SPRT-04: completeSprint sets non-DONE task sprintId to null inside transacti
   prisma.$transaction.mockImplementation(async (fn) => {
     const tx = {
       sprint: { update: vi.fn().mockResolvedValue({ id: 'sprint-1', status: 'COMPLETED' }) },
-      task: { updateMany: vi.fn().mockResolvedValue({ count: 2 }) },
+      task: { updateMany: vi.fn().mockResolvedValue({ count: 2 }), groupBy: vi.fn().mockResolvedValue([]) },
+      sprintMetric: { createMany: vi.fn().mockResolvedValue({ count: 0 }) },
     }
     return fn(tx)
   })

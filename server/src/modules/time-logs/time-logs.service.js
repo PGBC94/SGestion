@@ -160,7 +160,7 @@ export async function getTotalTime(taskId, userId) {
   return { totalMinutes: result._sum.durationMinutes ?? 0 }
 }
 
-export async function getProjectTimeLogs(projectId, userId) {
+export async function getProjectTimeLogs(projectId, userId, { dateFrom, dateTo } = {}) {
   const project = await prisma.project.findUnique({ where: { id: projectId } })
   if (!project) { const err = new Error('Proyecto no encontrado.'); err.status = 404; throw err }
   await requireSameCompany(project, userId)
@@ -168,7 +168,11 @@ export async function getProjectTimeLogs(projectId, userId) {
   requireProjectMember(member)
 
   return prisma.timeLog.findMany({
-    where: { task: { projectId } },
+    where: {
+      task: { projectId },
+      ...(dateFrom ? { startedAt: { gte: new Date(dateFrom) } } : {}),
+      ...(dateTo ? { startedAt: { lte: new Date(dateTo) } } : {}),
+    },
     include: {
       user: { select: { id: true, name: true, avatar: true } },
       task: { select: { id: true, title: true } },
