@@ -235,7 +235,7 @@ Cost data (hourly rates and computed cost totals) is visible only to SCRUM_MASTE
 Plans:
 - [x] 04-01-PLAN.md — Wave 0 test stubs: cost.test.js with 8 cases covering COST-01 through COST-06 (COST-01..06)
 - [x] 04-02-PLAN.md — Schema migration: CompanyMember hourlyRate + currency + db push; updateMemberRate on companies module (COST-03)
-- [ ] 04-03-PLAN.md — Cost server module: cost.routes.js + cost.controller.js + cost.service.js with COST-06 server-side strip + register in app.js (COST-01, COST-02, COST-04, COST-05, COST-06)
+- [x] 04-03-PLAN.md — Cost server module: cost.routes.js + cost.controller.js + cost.service.js with COST-06 server-side strip + register in app.js (COST-01, COST-02, COST-04, COST-05, COST-06)
 - [ ] 04-04-PLAN.md — Client layer: cost.api.js + useCostStore.js + CostPage.jsx with data-driven column visibility (COST-04, COST-05, COST-06)
 - [ ] 04-05-PLAN.md — Navigation wiring: App.jsx route + Sidebar Costo link + ProjectSettingsPage Tarifas tab + human checkpoint (COST-01, COST-03)
 
@@ -294,8 +294,8 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundation | 7/7 | Complete | 2026-04-18 |
 | 2. Sprint Core | 8/8 | Complete | 2026-04-18 |
-| 3. Quality Gates | 0/7 | In progress | - |
-| 4. Estimation & Cost | 0/5 | Planned | - |
+| 3. Quality Gates | 7/7 | Complete | 2026-04-19 |
+| 4. Estimation & Cost | 3/5 | In progress | - |
 | 5. Productivity Analytics | 0/? | Not started | - |
 
 ---
@@ -333,12 +333,12 @@ Plans:
 | QUAL-04 | Phase 3 | Pending |
 | QUAL-05 | Phase 3 | Pending |
 | QUAL-06 | Phase 3 | Pending |
-| COST-01 | Phase 4 | Pending |
-| COST-02 | Phase 4 | Pending |
-| COST-03 | Phase 4 | Pending |
-| COST-04 | Phase 4 | Pending |
-| COST-05 | Phase 4 | Pending |
-| COST-06 | Phase 4 | Pending |
+| COST-01 | Phase 4 | Complete |
+| COST-02 | Phase 4 | Complete |
+| COST-03 | Phase 4 | Complete |
+| COST-04 | Phase 4 | Complete |
+| COST-05 | Phase 4 | Complete |
+| COST-06 | Phase 4 | Complete |
 | ANLT-01 | Phase 5 | Pending |
 | ANLT-02 | Phase 5 | Pending |
 | ANLT-03 | Phase 5 | Pending |
