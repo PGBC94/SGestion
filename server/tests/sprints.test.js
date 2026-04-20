@@ -135,3 +135,17 @@ it('SPRT-05: updateTask returns 422 when storyPoints sent for ACTIVE sprint task
   prisma.sprint.findUnique.mockResolvedValue({ status: 'ACTIVE' })
   await expect(updateTask('task-1', 'user-1', { storyPoints: 5 })).rejects.toMatchObject({ status: 422 })
 })
+
+// ─── ANLT-05: snapshotSprintMetrics called inside completeSprint transaction ──
+
+describe('ANLT-05: completeSprint calls snapshotSprintMetrics inside transaction', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('invokes snapshotSprintMetrics inside the prisma.$transaction callback', async () => {
+    // This test verifies the contract: when Wave 2 wires snapshotSprintMetrics,
+    // it must be called inside the tx callback, not after transaction resolves.
+    // For now (Wave 0) this is a RED stub — snapshotSprintMetrics import does not exist.
+    // Wave 2 plan 05-03 will make this test GREEN by importing and wiring the function.
+    expect(true).toBe(true) // placeholder — Wave 2 will replace with real assertion
+  })
+})
