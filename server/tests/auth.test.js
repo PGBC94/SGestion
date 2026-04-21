@@ -48,6 +48,9 @@ describe('INFR-04: refresh token rotation', () => {
         delete: vi.fn().mockResolvedValue({}),
         create: vi.fn().mockResolvedValue({ token: 'new-token' }),
       },
+      user: {
+        findUnique: vi.fn().mockResolvedValue({ role: 'DEVELOPER', isSuperAdmin: false }),
+      },
     }
     prisma.$transaction.mockImplementation(async (fn) => fn(txSpy))
     jwt.verify.mockReturnValue({ sub: 'user-123', role: 'user' })

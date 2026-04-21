@@ -9,6 +9,7 @@ const createTaskSchema = z.object({
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).optional(),
   assigneeId: z.string().optional(),
   estimatedHours: z.number().positive().optional(),
+  storyPoints: z.number().int().min(0).max(200).optional(),
   dueDate: z.string().datetime().optional(),
 })
 

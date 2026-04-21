@@ -35,11 +35,23 @@ app.use(
   })
 )
 
+// ─── Rate limiting: auth endpoints (stricter) ────────────────────────────────
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Demasiados intentos de autenticación. Intenta en 15 minutos.' },
+})
+app.use('/api/auth/login', authLimiter)
+app.use('/api/auth/register', authLimiter)
+app.use('/api/auth/refresh', authLimiter)
+
 // ─── Rate limiting global ─────────────────────────────────────────────────────
 const limiter = rateLimit({
   windowMs: env.RATE_LIMIT_WINDOW_MS,
   max: env.RATE_LIMIT_MAX,
-  standardHeaders: true,  // X-RateLimit-* headers
+  standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Demasiadas solicitudes, intenta más tarde.' },
 })

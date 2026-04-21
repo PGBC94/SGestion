@@ -4,6 +4,8 @@ import jwt from 'jsonwebtoken'
 import app from './app.js'
 import { env } from './config/env.js'
 import { setIO } from './lib/socket.js'
+import { prisma } from './lib/prisma.js'
+import { getProjectMember, requireSameCompany } from './lib/permissions.js'
 
 const httpServer = createServer(app)
 
@@ -33,8 +35,17 @@ setIO(io)
 io.on('connection', (socket) => {
   console.log(`🔌 Socket conectado: ${socket.id} — usuario: ${socket.userId}`)
 
-  socket.on('join:project', (projectId) => {
-    socket.join(`project:${projectId}`)
+  socket.on('join:project', async (projectId) => {
+    try {
+      const project = await prisma.project.findUnique({ where: { id: projectId } })
+      if (!project) return
+      await requireSameCompany(project, socket.userId)
+      const member = await getProjectMember(projectId, socket.userId)
+      if (!member) return
+      socket.join(`project:${projectId}`)
+    } catch {
+      // silently reject unauthorized joins
+    }
   })
 
   socket.on('leave:project', (projectId) => {

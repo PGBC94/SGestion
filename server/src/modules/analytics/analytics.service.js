@@ -264,7 +264,7 @@ export async function getCumulativeAnalytics(projectId, targetUserId, callerUser
   }
 
   return prisma.sprintMetric.findMany({
-    where: { userId: targetUserId },
+    where: { userId: targetUserId, sprint: { projectId } },
     include: { sprint: { select: { id: true, name: true, startDate: true, endDate: true } } },
     orderBy: { sprint: { startDate: 'asc' } },
   })

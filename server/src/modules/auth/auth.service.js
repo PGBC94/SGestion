@@ -29,7 +29,7 @@ function sanitizeUser(user) {
   return rest
 }
 
-export async function register({ email, password, name, role }) {
+export async function register({ email, password, name }) {
   const existing = await prisma.user.findUnique({ where: { email } })
   if (existing) {
     const err = new Error('Email ya registrado.')
@@ -40,7 +40,7 @@ export async function register({ email, password, name, role }) {
   const hashed = await bcrypt.hash(password, SALT_ROUNDS)
 
   const user = await prisma.user.create({
-    data: { email, password: hashed, name, ...(role && { role }) },
+    data: { email, password: hashed, name },
   })
 
   const tokenPayload = { sub: user.id, role: user.role, isSuperAdmin: user.isSuperAdmin }
@@ -113,7 +113,15 @@ export async function refresh({ refreshToken }) {
     // Delete consumed token — replaying this token now returns 401
     await tx.refreshToken.delete({ where: { token: refreshToken } })
 
-    const tokenPayload = { sub: payload.sub, role: payload.role }
+    const freshUser = await tx.user.findUnique({
+      where: { id: payload.sub },
+      select: { role: true, isSuperAdmin: true },
+    })
+    const tokenPayload = {
+      sub: payload.sub,
+      role: freshUser?.role ?? payload.role,
+      isSuperAdmin: freshUser?.isSuperAdmin ?? false,
+    }
     const newAccessToken = generateAccessToken(tokenPayload)
     const newRefreshToken = generateRefreshToken(tokenPayload)
 

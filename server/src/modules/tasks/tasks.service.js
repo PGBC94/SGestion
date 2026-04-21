@@ -59,6 +59,15 @@ export async function createTask(projectId, userId, data) {
   requireProjectMember(member)
   requireNotViewer(member)
 
+  if (data.assigneeId) {
+    const assigneeMember = await getProjectMember(projectId, data.assigneeId)
+    if (!assigneeMember) {
+      const err = new Error('El usuario asignado no es miembro de este proyecto.')
+      err.status = 400
+      throw err
+    }
+  }
+
   const count = await prisma.task.count({ where: { projectId, status: data.status ?? 'BACKLOG' } })
 
   return prisma.task.create({
@@ -134,21 +143,31 @@ export async function updateTask(taskId, userId, data) {
     }
   }
 
-  if (data.status === 'DONE') {
-    await assertDodAcClear(taskId)
+  if (data.assigneeId) {
+    const assigneeMember = await getProjectMember(task.projectId, data.assigneeId)
+    if (!assigneeMember) {
+      const err = new Error('El usuario asignado no es miembro de este proyecto.')
+      err.status = 400
+      throw err
+    }
   }
 
-  return prisma.task.update({
-    where: { id: taskId },
-    data,
-    include: {
-      assignee: { select: { id: true, name: true, avatar: true } },
-      reporter: { select: { id: true, name: true, avatar: true } },
-      labels: { include: { label: true } },
-      _count: { select: { checklist: true, timeLogs: true } },
-      bug: { select: { id: true, status: true, severity: true } },
-    },
-  })
+  const taskInclude = {
+    assignee: { select: { id: true, name: true, avatar: true } },
+    reporter: { select: { id: true, name: true, avatar: true } },
+    labels: { include: { label: true } },
+    _count: { select: { checklist: true, timeLogs: true } },
+    bug: { select: { id: true, status: true, severity: true } },
+  }
+
+  if (data.status === 'DONE') {
+    return prisma.$transaction(async (tx) => {
+      await assertDodAcClear(taskId, tx)
+      return tx.task.update({ where: { id: taskId }, data, include: taskInclude })
+    })
+  }
+
+  return prisma.task.update({ where: { id: taskId }, data, include: taskInclude })
 }
 
 export async function deleteTask(taskId, userId) {
@@ -174,13 +193,13 @@ export async function updateStatus(taskId, userId, status) {
   requireNotViewer(member)
 
   if (status === 'DONE') {
-    await assertDodAcClear(taskId)
+    return prisma.$transaction(async (tx) => {
+      await assertDodAcClear(taskId, tx)
+      return tx.task.update({ where: { id: taskId }, data: { status } })
+    })
   }
 
-  return prisma.task.update({
-    where: { id: taskId },
-    data: { status },
-  })
+  return prisma.task.update({ where: { id: taskId }, data: { status } })
 }
 
 export async function reorderTasks(userId, updates) {
@@ -198,6 +217,11 @@ export async function reorderTasks(userId, updates) {
   }
 
   const projectIds = [...new Set(tasks.map((t) => t.projectId))]
+  if (projectIds.length > 1) {
+    const err = new Error('No se pueden reordenar tareas de múltiples proyectos en una sola operación.')
+    err.status = 400
+    throw err
+  }
   for (const projectId of projectIds) {
     const project = await prisma.project.findUnique({ where: { id: projectId } })
     await requireSameCompany(project, userId)

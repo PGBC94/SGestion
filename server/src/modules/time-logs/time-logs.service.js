@@ -167,12 +167,17 @@ export async function getProjectTimeLogs(projectId, userId, { dateFrom, dateTo }
   const member = await getProjectMember(projectId, userId)
   requireProjectMember(member)
 
+  const where = {
+    task: { projectId },
+    ...(dateFrom ? { startedAt: { gte: new Date(dateFrom) } } : {}),
+    ...(dateTo ? { startedAt: { lte: new Date(dateTo) } } : {}),
+  }
+  if (member.scrumRole === 'DEVELOPER') {
+    where.userId = userId
+  }
+
   return prisma.timeLog.findMany({
-    where: {
-      task: { projectId },
-      ...(dateFrom ? { startedAt: { gte: new Date(dateFrom) } } : {}),
-      ...(dateTo ? { startedAt: { lte: new Date(dateTo) } } : {}),
-    },
+    where,
     include: {
       user: { select: { id: true, name: true, avatar: true } },
       task: { select: { id: true, title: true } },

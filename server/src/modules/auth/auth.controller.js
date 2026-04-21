@@ -5,7 +5,6 @@ const registerSchema = z.object({
   email: z.string().email('Email inválido.'),
   password: z.string().min(8, 'Password debe tener al menos 8 caracteres.'),
   name: z.string().min(1, 'Nombre requerido.').max(100),
-  role: z.enum(['ADMIN', 'MANAGER', 'DEVELOPER', 'QA']).optional(),
 })
 
 const loginSchema = z.object({
