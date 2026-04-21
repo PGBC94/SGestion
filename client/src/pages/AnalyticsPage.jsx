@@ -185,7 +185,7 @@ export default function AnalyticsPage() {
                     {formatRate(row.commitmentRate, row.committed ?? 0)}
                   </td>
                   <td className="py-3 px-4 text-white">
-                    {row.qualityRate == null || row.reviewedCount === 0
+                    {row.qualityRate == null
                       ? '—'
                       : `${(row.qualityRate * 100).toFixed(1)}%`}
                   </td>

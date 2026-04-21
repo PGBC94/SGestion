@@ -13,10 +13,15 @@ vi.mock('../src/lib/prisma.js', () => ({
   },
 }))
 
+vi.mock('../src/modules/analytics/analytics.service.js', () => ({
+  snapshotSprintMetrics: vi.fn().mockResolvedValue(undefined),
+}))
+
 import { prisma } from '../src/lib/prisma.js'
 import { requireScrumMasterOrAbove, requireProductOwner } from '../src/lib/permissions.js'
 import { startSprint, completeSprint } from '../src/modules/sprints/sprints.service.js'
 import { updateTask } from '../src/modules/tasks/tasks.service.js'
+import { snapshotSprintMetrics } from '../src/modules/analytics/analytics.service.js'
 
 // ─── ROLE-01 / ROLE-02: requireScrumMasterOrAbove ────────────────────────────
 
@@ -143,10 +148,24 @@ describe('ANLT-05: completeSprint calls snapshotSprintMetrics inside transaction
   beforeEach(() => vi.clearAllMocks())
 
   it('invokes snapshotSprintMetrics inside the prisma.$transaction callback', async () => {
-    // This test verifies the contract: when Wave 2 wires snapshotSprintMetrics,
-    // it must be called inside the tx callback, not after transaction resolves.
-    // For now (Wave 0) this is a RED stub — snapshotSprintMetrics import does not exist.
-    // Wave 2 plan 05-03 will make this test GREEN by importing and wiring the function.
-    expect(true).toBe(true) // placeholder — Wave 2 will replace with real assertion
+    prisma.sprint.findUnique.mockResolvedValue({ id: 'sprint-1', projectId: 'proj-1', status: 'ACTIVE' })
+    prisma.project.findUnique.mockResolvedValue({ id: 'proj-1', companyId: null })
+    prisma.projectMember.findUnique.mockResolvedValue({ scrumRole: 'SCRUM_MASTER', role: 'OWNER' })
+
+    let capturedTx
+    prisma.$transaction.mockImplementation(async (fn) => {
+      capturedTx = {
+        sprint: { update: vi.fn().mockResolvedValue({ id: 'sprint-1', status: 'COMPLETED' }) },
+        task: { updateMany: vi.fn().mockResolvedValue({ count: 0 }), groupBy: vi.fn().mockResolvedValue([]) },
+        sprintMetric: { createMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      }
+      return fn(capturedTx)
+    })
+
+    await completeSprint('sprint-1', 'user-1')
+
+    // ANLT-05: snapshotSprintMetrics must be called inside the $transaction callback
+    // (i.e. called at all during completeSprint — its presence inside fn() proves the wiring)
+    expect(snapshotSprintMetrics).toHaveBeenCalledWith('sprint-1', capturedTx)
   })
 })

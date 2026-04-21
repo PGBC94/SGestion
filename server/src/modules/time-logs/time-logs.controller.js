@@ -8,6 +8,11 @@ const updateLogSchema = z.object({
   summary: z.string().optional(),
 })
 
+const getProjectTimeLogsQuerySchema = z.object({
+  dateFrom: z.string().datetime({ offset: true }).optional(),
+  dateTo: z.string().datetime({ offset: true }).optional(),
+})
+
 function validate(schema, data) {
   const result = schema.safeParse(data)
   if (!result.success) {
@@ -76,7 +81,7 @@ export async function getTotalTime(req, res, next) {
 
 export async function getProjectTimeLogs(req, res, next) {
   try {
-    const { dateFrom, dateTo } = req.query
+    const { dateFrom, dateTo } = validate(getProjectTimeLogsQuerySchema, req.query)
     const logs = await timeLogsService.getProjectTimeLogs(
       req.params.projectId,
       req.user.sub,

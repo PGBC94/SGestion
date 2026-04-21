@@ -122,6 +122,9 @@ export async function getSprintAnalytics(projectId, sprintId, userId) {
   const member = await getProjectMember(projectId, userId)
   requireProjectMember(member)
 
+  // CR-01: null sprintId (no sprint selected) → return empty array instead of 404
+  if (!sprintId) return []
+
   const sprint = await prisma.sprint.findUnique({ where: { id: sprintId } })
   if (!sprint || sprint.projectId !== projectId) {
     const err = new Error('Sprint no encontrado.')
@@ -132,11 +135,20 @@ export async function getSprintAnalytics(projectId, sprintId, userId) {
   let allRows
 
   if (sprint.status === 'COMPLETED') {
-    // Read from snapshot
-    allRows = await prisma.sprintMetric.findMany({
+    // Read from snapshot — normalize to flat shape to match ACTIVE live-computation output (CR-02)
+    const raw = await prisma.sprintMetric.findMany({
       where: { sprintId },
       include: { user: { select: { id: true, name: true, email: true } } },
     })
+    allRows = raw.map((row) => ({
+      userId: row.userId,
+      name: row.user?.name ?? null,
+      email: row.user?.email ?? null,
+      velocity: row.velocity,
+      committed: row.committed,
+      commitmentRate: row.commitmentRate,
+      qualityRate: row.qualityRate,
+    }))
   } else {
     // Live computation (ACTIVE or PLANNING) — D-04: anchor on developer list
     const developers = await prisma.projectMember.findMany({
