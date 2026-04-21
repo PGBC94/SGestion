@@ -56,11 +56,11 @@
 
 ### Productivity Analytics
 
-- [ ] **ANLT-01**: Per-developer sprint velocity: story points completed vs. story points committed at sprint start
-- [ ] **ANLT-02**: Per-developer commitment rate: tasks marked DONE / tasks assigned to developer in sprint
-- [ ] **ANLT-03**: Per-developer quality pass rate: tasks that passed AC review on first submission / total tasks submitted for review
-- [ ] **ANLT-04**: Combined productivity dashboard per sprint: velocity KPI card, commitment rate KPI card, quality pass rate KPI card, and committed vs. completed bar chart per developer
-- [ ] **ANLT-05**: Sprint metrics are snapshotted on sprint completion and stored for historical comparison
+- [x] **ANLT-01**: Per-developer sprint velocity: story points completed vs. story points committed at sprint start
+- [x] **ANLT-02**: Per-developer commitment rate: tasks marked DONE / tasks assigned to developer in sprint
+- [x] **ANLT-03**: Per-developer quality pass rate: tasks that passed AC review on first submission / total tasks submitted for review
+- [x] **ANLT-04**: Combined productivity dashboard per sprint: velocity KPI card, commitment rate KPI card, quality pass rate KPI card, and committed vs. completed bar chart per developer
+- [x] **ANLT-05**: Sprint metrics are snapshotted on sprint completion and stored for historical comparison
 
 ---
 

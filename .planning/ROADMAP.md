@@ -13,7 +13,7 @@
 - [x] **Phase 2: Sprint Core** — Scrum roles, sprint lifecycle, backlog management, and story points
 - [x] **Phase 3: Quality Gates** — Acceptance Criteria, Definition of Done, DONE gate enforcement, and AC review workflow
 - [x] **Phase 4: Estimation & Cost** — Hourly rates, estimated vs. actual cost calculations, and role-gated cost visibility
-- [ ] **Phase 5: Productivity Analytics** — Per-developer velocity, commitment rate, quality pass rate, and sprint dashboard
+- [x] **Phase 5: Productivity Analytics** — Per-developer velocity, commitment rate, quality pass rate, and sprint dashboard
 
 ---
 
@@ -285,11 +285,11 @@ Plans:
 **Plans**: 5 plans
 
 Plans:
-- [ ] 05-01-PLAN.md -- Wave 0 test stubs: analytics.test.js with 6 RED-state cases (ANLT-01..05)
-- [ ] 05-02-PLAN.md -- SprintMetric schema migration + db push [BLOCKING] (ANLT-05)
-- [ ] 05-03-PLAN.md -- analytics.service.js (snapshotSprintMetrics + getSprintAnalytics + getCumulativeAnalytics) + completeSprint wiring + TimePage server fix (ANLT-01..03, ANLT-05)
-- [ ] 05-04-PLAN.md -- analytics.routes.js + analytics.controller.js + register in app.js (ANLT-01..04)
-- [ ] 05-05-PLAN.md -- Client layer: analytics.api.js + useAnalyticsStore.js + AnalyticsPage.jsx + Sidebar + App.jsx + timeLogs.api.js client fix + npm install recharts + date-fns (ANLT-01..05)
+- [x] 05-01-PLAN.md -- Wave 0 test stubs: analytics.test.js with 6 RED-state cases (ANLT-01..05)
+- [x] 05-02-PLAN.md -- SprintMetric schema migration + db push [BLOCKING] (ANLT-05)
+- [x] 05-03-PLAN.md -- analytics.service.js (snapshotSprintMetrics + getSprintAnalytics + getCumulativeAnalytics) + completeSprint wiring + TimePage server fix (ANLT-01..03, ANLT-05)
+- [x] 05-04-PLAN.md -- analytics.routes.js + analytics.controller.js + register in app.js (ANLT-01..04)
+- [x] 05-05-PLAN.md -- Client layer: analytics.api.js + useAnalyticsStore.js + AnalyticsPage.jsx + Sidebar + App.jsx + timeLogs.api.js client fix + npm install recharts + date-fns (ANLT-01..05)
 
 **UI hint**: yes
 
@@ -303,7 +303,7 @@ Plans:
 | 2. Sprint Core | 8/8 | Complete | 2026-04-18 |
 | 3. Quality Gates | 7/7 | Complete | 2026-04-19 |
 | 4. Estimation & Cost | 5/5 | Complete | 2026-04-20 |
-| 5. Productivity Analytics | 0/5 | Planned | - |
+| 5. Productivity Analytics | 5/5 | Complete | 2026-04-20 |
 
 ---
 
@@ -346,11 +346,11 @@ Plans:
 | COST-04 | Phase 4 | Complete |
 | COST-05 | Phase 4 | Complete |
 | COST-06 | Phase 4 | Complete |
-| ANLT-01 | Phase 5 | Pending |
-| ANLT-02 | Phase 5 | Pending |
-| ANLT-03 | Phase 5 | Pending |
-| ANLT-04 | Phase 5 | Pending |
-| ANLT-05 | Phase 5 | Pending |
+| ANLT-01 | Phase 5 | Complete |
+| ANLT-02 | Phase 5 | Complete |
+| ANLT-03 | Phase 5 | Complete |
+| ANLT-04 | Phase 5 | Complete |
+| ANLT-05 | Phase 5 | Complete |
 
 **Coverage:** 39/39 v1 requirements mapped. No orphaned requirements.
 

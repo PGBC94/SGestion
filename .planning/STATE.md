@@ -1,6 +1,6 @@
 # SGestion — Project State
 
-**Last updated:** 2026-04-20T12:00:00Z
+**Last updated:** 2026-04-20T22:00:00Z
 **Milestone:** v1 Beta
 
 ---
@@ -10,14 +10,14 @@
 | Field | Value |
 |-------|-------|
 | Current Phase | 5 |
-| Active Phase | Phase 5: Productivity Analytics |
-| Current Plan | 05-01-PLAN.md (Phase 5 — not yet planned) |
-| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 complete (human-approved 2026-04-18). Phase 3 complete (executed 2026-04-19 — 7/7 plans, tests green). Phase 4 complete (2026-04-20 — 5/5 plans, all 8 cost tests green, human checkpoint passed). |
-| Phases Complete | 4 of 5 |
+| Active Phase | Phase 5: Productivity Analytics — COMPLETE |
+| Current Plan | All 5 plans complete |
+| Overall Status | Phase 1 complete (human-verified 2026-04-18). Phase 2 complete (human-approved 2026-04-18). Phase 3 complete (executed 2026-04-19 — 7/7 plans, tests green). Phase 4 complete (2026-04-20 — 5/5 plans, all 8 cost tests green, human checkpoint passed). Phase 5 complete (2026-04-20 — 5/5 plans, 58 tests green, human-approved). |
+| Phases Complete | 5 of 5 |
 
 ```
-Progress: [####################################....] 72%
-Phase 1 [##########] Phase 2 [##########] Phase 3 [##########] Phase 4 [##########] Phase 5 [..........]
+Progress: [########################################] 100%
+Phase 1 [##########] Phase 2 [##########] Phase 3 [##########] Phase 4 [##########] Phase 5 [##########]
 ```
 
 ---
@@ -30,6 +30,7 @@ Phase 1 [##########] Phase 2 [##########] Phase 3 [##########] Phase 4 [########
 | Phase 2: Sprint Core | 2026-04-18 | 8/8 plans, human-approved — Scrum roles, sprint lifecycle, backlog, story points |
 | Phase 3: Quality Gates | 2026-04-19 | 7/7 plans executed + UAT complete (10/10 pass) — bug fix: AppLayout now loads currentProject |
 | Phase 4: Estimation & Cost | 2026-04-20 | 5/5 plans, all 8 cost tests green, human checkpoint passed — CostPage, rate management, COST-06 server-side stripping |
+| Phase 5: Productivity Analytics | 2026-04-20 | 5/5 plans, 58 tests green, human-approved — SprintMetric snapshot, analytics service, AnalyticsPage with recharts |
 
 ---
 
@@ -152,24 +153,24 @@ None currently.
 
 ## Session Continuity
 
-**Next action:** Plan Phase 5 (Productivity Analytics) — run `/gsd-plan-phase 5`.
+**Next action:** All 5 v1 phases complete. v1 Beta is shippable. Next: v2 requirements (REPT, NOTF, COLB, AUTH) or deploy prep.
 
 **Context to restore if session interrupted:**
 - Phase 1 fully complete and human-verified (2026-04-18)
 - Phase 2 fully complete and human-approved (2026-04-18) — Scrum roles, sprint lifecycle, backlog, story points
-- Phase 3 fully complete (2026-04-19) — 7/7 plans executed, tests green (42 passed | 26 todo)
+- Phase 3 fully complete (2026-04-19) — 7/7 plans executed, tests green
 - Phase 4 fully complete (2026-04-20) — 5/5 plans, all 8 cost tests green, human checkpoint passed
-  - Plan 01: Wave 0 test stubs, cost.test.js with 8 RED-state test cases
-  - Plan 02: CompanyMember hourlyRate/currency schema + PATCH /rate endpoint + cost.service.js
-  - Plan 03: cost.routes.js + cost.controller.js + app.js Phase 4 route block; all 8 cost tests pass (50 total, 26 todo)
-  - Plan 04: cost.api.js + useCostStore.js + CostPage.jsx; data-driven column visibility (COST-06)
-  - Plan 05: App.jsx route + Sidebar Costo link + ProjectSettingsPage Tarifas tab; human checkpoint passed
+- Phase 5 fully complete (2026-04-20) — 5/5 plans, 58 tests green, human-approved
+  - SprintMetric model + `@@unique([sprintId, userId])` in schema
+  - snapshotSprintMetrics called INSIDE completeSprint transaction (ANLT-05)
+  - analytics.service.js: groupBy/aggregate only — zero findMany (anti-pattern avoided)
+  - DEVELOPER role gate: server-side row filtering in getSprintAnalytics
+  - AnalyticsPage.jsx: sprint selector, 3 KPI cards, developer table, recharts BarChart (h-[300px])
+  - GET /api/projects/:projectId/analytics + /cumulative both live
 - Key constraint: `assertDodAcClear()` on ALL 3 DONE code paths (updateStatus, updateTask, reorderTasks)
 - Key constraint: DoD snapshot inside startSprint transaction, not at task creation
-- Key constraint: GET /api/projects/:projectId/cost is live; cost fields stripped server-side for DEVELOPER role (COST-06)
-- Key constraint: CostPage.jsx uses hasCostData check on server response — no scrumRole reference in client component
-- Key constraint for Phase 5: snapshotSprintMetrics must be called INSIDE prisma.$transaction in completeSprint
-- Key constraint for Phase 5: all analytics computations via Prisma aggregate queries (groupBy/aggregate) — never raw array filtering in JS
+- Key constraint: cost fields stripped server-side for DEVELOPER role (COST-06)
+- Key constraint: SprintMetric snapshot inside completeSprint transaction, not after (ANLT-05)
 
 ---
 
