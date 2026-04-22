@@ -78,6 +78,15 @@ Run these checks:
 - All 3 DONE code paths call `assertDodAcClear` (Phase 3+)
 - Sprint partial unique index exists in migration (Phase 2+)
 
+## Subagent Model Rules
+
+When spawning agents via the Agent tool, always apply this model split:
+
+| Agent type | Model |
+|------------|-------|
+| `gsd-executor`, `gsd-code-fixer`, `gsd-code-reviewer`, `gsd-nyquist-auditor`, `gsd-security-auditor` | `sonnet` |
+| `gsd-planner`, `gsd-phase-researcher`, `gsd-eval-planner`, `gsd-domain-researcher`, `gsd-roadmapper`, `gsd-ui-researcher`, `gsd-framework-selector`, `gsd-verifier`, `gsd-ui-auditor`, `gsd-eval-auditor`, `general-purpose`, `Plan`, `Explore` | `opus` |
+
 ## Workflow Commands
 
 | Command | Purpose |

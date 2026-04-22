@@ -405,7 +405,7 @@ model CompanyMember {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Rate endpoint permission: CompanyAdmin vs. ScrumMasterOrAbove?**
    - What we know: ROADMAP says "SM or company ADMIN only." SM is a `scrumRole` on `ProjectMember`; ADMIN is a `role` on `CompanyMember`. These are different tables.
