@@ -12,6 +12,7 @@ import { SPRINT_KANBAN_COLUMNS, ScrumRole } from '../constants/enums.js'
 export default function SprintPage() {
   const { id: projectId } = useParams()
   const activeSprint = useSprintStore((s) => s.activeSprint)
+  const sprintsByProject = useSprintStore((s) => s.sprintsByProject)
   const fetchSprints = useSprintStore((s) => s.fetchSprints)
   const createSprint = useSprintStore((s) => s.createSprint)
   const user = useAuthStore((s) => s.user)
@@ -25,6 +26,13 @@ export default function SprintPage() {
   // Determine scrum role for current user from project members
   const currentMember = currentProject?.members?.find((m) => m.userId === user?.id)
   const isScrumMaster = currentMember?.scrumRole === ScrumRole.SCRUM_MASTER
+  const isScrumMasterOrPO =
+    currentMember?.scrumRole === ScrumRole.SCRUM_MASTER ||
+    currentMember?.scrumRole === ScrumRole.PRODUCT_OWNER
+
+  // Derive planning sprint — shown after creation while status is still PLANNING
+  const allSprints = sprintsByProject[projectId] ?? []
+  const planningSprint = allSprints.find((s) => s.status === 'PLANNING') ?? null
 
   useEffect(() => {
     if (!projectId) return
@@ -59,11 +67,99 @@ export default function SprintPage() {
     }
   }
 
-  // No active sprint — empty state
+  // Sprint create modal — shared across empty state and planning state
+  const createModal = showCreateModal && (
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+      <form
+        onSubmit={handleCreateSprint}
+        className="bg-gray-900 border border-gray-800 rounded-xl p-6 w-[480px]"
+      >
+        <h3 className="text-lg font-bold text-white mb-4">Crear Sprint</h3>
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs text-gray-500 mb-1 block">Nombre *</label>
+            <input
+              type="text"
+              required
+              value={createForm.name}
+              onChange={(e) => setCreateForm((f) => ({ ...f, name: e.target.value }))}
+              className="w-full bg-gray-800 border border-gray-700 focus:border-indigo-500 rounded px-3 py-1.5 text-sm text-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="text-xs text-gray-500 mb-1 block">Objetivo</label>
+            <textarea
+              rows={3}
+              value={createForm.goal}
+              onChange={(e) => setCreateForm((f) => ({ ...f, goal: e.target.value }))}
+              className="w-full bg-gray-800 border border-gray-700 focus:border-indigo-500 rounded px-3 py-1.5 text-sm text-white focus:outline-none resize-none"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs text-gray-500 mb-1 block">Fecha inicio *</label>
+              <input
+                type="date"
+                required
+                value={createForm.startDate}
+                onChange={(e) => setCreateForm((f) => ({ ...f, startDate: e.target.value }))}
+                className="w-full bg-gray-800 border border-gray-700 focus:border-indigo-500 rounded px-3 py-1.5 text-sm text-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="text-xs text-gray-500 mb-1 block">Fecha fin *</label>
+              <input
+                type="date"
+                required
+                value={createForm.endDate}
+                onChange={(e) => setCreateForm((f) => ({ ...f, endDate: e.target.value }))}
+                className="w-full bg-gray-800 border border-gray-700 focus:border-indigo-500 rounded px-3 py-1.5 text-sm text-white focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+        <div className="flex justify-end gap-2 mt-6">
+          <button
+            type="button"
+            onClick={() => { setShowCreateModal(false); setCreateError(null) }}
+            className="text-sm text-gray-400 hover:text-white px-3 py-1.5"
+          >
+            Descartar sprint
+          </button>
+          <button
+            type="submit"
+            disabled={creating}
+            className="text-sm bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white px-4 py-1.5 rounded-lg"
+          >
+            {creating ? 'Creando...' : 'Crear Sprint'}
+          </button>
+        </div>
+        {createError && <p className="text-xs text-red-400 mt-2">{createError}</p>}
+      </form>
+    </div>
+  )
+
+  // Planning sprint exists but not yet started — show header with "Iniciar Sprint" + empty board hint
+  if (!activeSprint && planningSprint) {
+    return (
+      <div className="h-full flex flex-col p-6">
+        <SprintHeader sprint={planningSprint} projectId={projectId} isScrumMaster={isScrumMaster} />
+        <div className="flex flex-col items-center justify-center flex-1 text-center">
+          <p className="text-gray-400 text-sm mb-1">Sprint en planificación.</p>
+          <p className="text-gray-600 text-sm">
+            Agrega tareas desde el Backlog y luego inicia el sprint.
+          </p>
+        </div>
+        {createModal}
+      </div>
+    )
+  }
+
+  // No sprints at all — empty state
   if (!activeSprint) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-center p-8">
-        {isScrumMaster ? (
+        {isScrumMasterOrPO ? (
           <>
             <h2 className="text-xl font-bold text-white mb-2">No hay sprint activo</h2>
             <p className="text-gray-400 text-sm mb-6">
@@ -85,78 +181,7 @@ export default function SprintPage() {
             </p>
           </>
         )}
-
-        {/* Sprint create modal — overlays the empty state */}
-        {showCreateModal && (
-          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-            <form
-              onSubmit={handleCreateSprint}
-              className="bg-gray-900 border border-gray-800 rounded-xl p-6 w-[480px]"
-            >
-              <h3 className="text-lg font-bold text-white mb-4">Crear Sprint</h3>
-              <div className="space-y-3">
-                <div>
-                  <label className="text-xs text-gray-500 mb-1 block">Nombre *</label>
-                  <input
-                    type="text"
-                    required
-                    value={createForm.name}
-                    onChange={(e) => setCreateForm((f) => ({ ...f, name: e.target.value }))}
-                    className="w-full bg-gray-800 border border-gray-700 focus:border-indigo-500 rounded px-3 py-1.5 text-sm text-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-gray-500 mb-1 block">Objetivo</label>
-                  <textarea
-                    rows={3}
-                    value={createForm.goal}
-                    onChange={(e) => setCreateForm((f) => ({ ...f, goal: e.target.value }))}
-                    className="w-full bg-gray-800 border border-gray-700 focus:border-indigo-500 rounded px-3 py-1.5 text-sm text-white focus:outline-none resize-none"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs text-gray-500 mb-1 block">Fecha inicio *</label>
-                    <input
-                      type="date"
-                      required
-                      value={createForm.startDate}
-                      onChange={(e) => setCreateForm((f) => ({ ...f, startDate: e.target.value }))}
-                      className="w-full bg-gray-800 border border-gray-700 focus:border-indigo-500 rounded px-3 py-1.5 text-sm text-white focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs text-gray-500 mb-1 block">Fecha fin *</label>
-                    <input
-                      type="date"
-                      required
-                      value={createForm.endDate}
-                      onChange={(e) => setCreateForm((f) => ({ ...f, endDate: e.target.value }))}
-                      className="w-full bg-gray-800 border border-gray-700 focus:border-indigo-500 rounded px-3 py-1.5 text-sm text-white focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 mt-6">
-                <button
-                  type="button"
-                  onClick={() => { setShowCreateModal(false); setCreateError(null) }}
-                  className="text-sm text-gray-400 hover:text-white px-3 py-1.5"
-                >
-                  Descartar sprint
-                </button>
-                <button
-                  type="submit"
-                  disabled={creating}
-                  className="text-sm bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white px-4 py-1.5 rounded-lg"
-                >
-                  {creating ? 'Creando...' : 'Crear Sprint'}
-                </button>
-              </div>
-              {createError && <p className="text-xs text-red-400 mt-2">{createError}</p>}
-            </form>
-          </div>
-        )}
+        {createModal}
       </div>
     )
   }
