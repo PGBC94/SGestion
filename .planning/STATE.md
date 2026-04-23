@@ -137,6 +137,14 @@ No new server dependencies required.
 
 ---
 
+## Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260423 | Fix SprintPage — show planning sprint after creation, fix PO button visibility | 2026-04-23 | 6815d75 | [260423-sprintpage-planning-fix](.planning/quick/260423-sprintpage-planning-fix/) |
+
+---
+
 ## Blockers
 
 None currently.
